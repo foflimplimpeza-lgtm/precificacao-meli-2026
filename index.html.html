@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Precificação — Mercado Livre</title>
+<style>
+  :root{
+    --bg: #F2F4F7;
+    --card: #FFFFFF;
+    --ink: #14181F;
+    --muted: #6B7280;
+    --line: #E1E5EB;
+    --line-soft: #EEF1F5;
+    --teal: #0E7C66;
+    --teal-soft: #E4F3EF;
+    --red: #C4432B;
+    --red-soft: #FBEAE6;
+    --amber: #B8860B;
+    --amber-soft: #FBF3DF;
+    --classico: #2B4C7E;
+    --classico-soft: #EAF0F9;
+    --premium: #6B3FA0;
+    --premium-soft: #F1EAF8;
+    --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px; margin:0 auto; padding:28px 20px 80px;}
+  header{margin-bottom:22px;}
+  header .eyebrow{
+    font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted);
+    font-weight:600; margin-bottom:6px;
+  }
+  header h1{font-size:24px; margin:0 0 6px; letter-spacing:-0.01em;}
+  header p{margin:0; color:var(--muted); font-size:13.5px; max-width:640px; line-height:1.5;}
+
+  .grid{display:grid; grid-template-columns: 360px 1fr; gap:18px;}
+  @media (max-width: 900px){ .grid{grid-template-columns:1fr;} }
+
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:12px;
+    padding:20px;
+  }
+  .card + .card{margin-top:18px;}
+  .card h2{
+    font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted);
+    margin:0 0 16px; font-weight:700;
+  }
+
+  .field{margin-bottom:14px;}
+  .field label{
+    display:block; font-size:12.5px; font-weight:600; margin-bottom:5px; color:var(--ink);
+  }
+  .field .hint{font-size:11px; color:var(--muted); margin-top:4px; line-height:1.4;}
+  .field input[type=text], .field input[type=number]{
+    width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:7px;
+    font-family:var(--mono); font-size:14px; background:#fff; color:var(--ink);
+  }
+  .field input:focus{outline:2px solid var(--classico); outline-offset:1px; border-color:var(--classico);}
+  .row3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;}
+  .row2{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+  .prefix-wrap{position:relative;}
+  .prefix-wrap span{
+    position:absolute; left:10px; top:50%; transform:translateY(-50%);
+    font-family:var(--mono); font-size:13px; color:var(--muted); pointer-events:none;
+  }
+  .prefix-wrap input{padding-left:28px !important;}
+  .suffix-wrap{position:relative;}
+  .suffix-wrap span{
+    position:absolute; right:10px; top:50%; transform:translateY(-50%);
+    font-family:var(--mono); font-size:13px; color:var(--muted); pointer-events:none;
+  }
+  .suffix-wrap input{padding-right:26px !important;}
+
+  .checkbox-row{
+    display:flex; align-items:flex-start; gap:8px; padding:10px 12px; background:var(--line-soft);
+    border-radius:8px; margin-bottom:14px;
+  }
+  .checkbox-row input{margin-top:3px;}
+  .checkbox-row label{font-size:12.5px; line-height:1.4; color:var(--ink);}
+  .checkbox-row.disabled{opacity:.45; pointer-events:none;}
+
+  .weight-info{
+    display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:12px; margin-top:4px;
+  }
+  .weight-info .box{
+    background:var(--line-soft); border-radius:7px; padding:8px 10px;
+  }
+  .weight-info .box .k{color:var(--muted); font-size:10.5px; text-transform:uppercase; letter-spacing:.04em;}
+  .weight-info .box .v{font-family:var(--mono); font-size:14px; margin-top:2px;}
+  .weight-info .box.active{background:var(--teal-soft); color:var(--teal);}
+  .weight-info .box.active .k{color:var(--teal);}
+
+  .results-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  @media (max-width: 640px){ .results-grid{grid-template-columns:1fr;} }
+
+  .result-card{
+    background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px;
+    border-top:4px solid var(--classico);
+  }
+  .result-card.premium{border-top-color:var(--premium);}
+  .result-card .tag{
+    display:inline-block; font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase;
+    color:var(--classico); margin-bottom:4px;
+  }
+  .result-card.premium .tag{color:var(--premium);}
+  .result-card .price-line{font-size:12px; color:var(--muted); margin-bottom:16px;}
+
+  .ideal-block{
+    background:var(--classico-soft); border-radius:9px; padding:14px 16px; margin-bottom:16px;
+  }
+  .result-card.premium .ideal-block{background:var(--premium-soft);}
+  .ideal-block .label{font-size:10.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); font-weight:700; margin-bottom:5px;}
+  .ideal-block .num{font-family:var(--mono); font-size:28px; font-weight:700; color:var(--classico); line-height:1;}
+  .result-card.premium .ideal-block .num{color:var(--premium);}
+  .ideal-block .sub{font-size:11px; color:var(--muted); margin-top:5px;}
+
+
+  .margin-hero{margin-bottom:16px;}
+  .margin-hero .num{font-family:var(--mono); font-size:32px; font-weight:600; line-height:1;}
+  .margin-hero .pct{font-family:var(--mono); font-size:15px; color:var(--muted); margin-left:6px;}
+  .margin-hero.positive .num{color:var(--teal);}
+  .margin-hero.negative .num{color:var(--red);}
+
+  .gauge{
+    height:8px; border-radius:5px; background:var(--line-soft); overflow:hidden; position:relative; margin-bottom:6px;
+  }
+  .gauge .fill{height:100%; border-radius:5px; transition:width .2s ease;}
+  .gauge .target-mark{
+    position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--ink); opacity:.5;
+  }
+  .gauge-label{display:flex; justify-content:space-between; font-size:10.5px; color:var(--muted); margin-bottom:14px;}
+
+  .breakdown{width:100%; border-collapse:collapse; font-size:12.5px;}
+  .breakdown td{padding:6px 0; border-bottom:1px solid var(--line-soft);}
+  .breakdown td:first-child{color:var(--muted);}
+  .breakdown td:last-child{text-align:right; font-family:var(--mono);}
+  .breakdown tr.total td{font-weight:700; color:var(--ink); border-top:1px solid var(--line); border-bottom:none; padding-top:9px;}
+
+  .alert{
+    margin-top:14px; padding:10px 12px; border-radius:8px; font-size:12px; line-height:1.5;
+  }
+  .alert.warn{background:var(--red-soft); color:#8A2E1C;}
+  .alert.ok{background:var(--teal-soft); color:#0A5C4D;}
+
+  .freight-note{
+    display:grid; grid-template-columns:1fr 1fr 1.4fr; gap:14px; margin-top:4px;
+  }
+  .freight-note .item{
+    background:var(--line-soft); border-radius:8px; padding:10px 12px;
+  }
+  .freight-note .item .k{
+    font-size:10.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); font-weight:700; margin-bottom:4px;
+  }
+  .freight-note .item .v{
+    font-size:13px; color:var(--ink); line-height:1.35;
+  }
+  .freight-note .item .v b{font-family:var(--mono); font-weight:700;}
+  @media (max-width: 640px){ .freight-note{grid-template-columns:1fr;} }
+
+  footer{margin-top:26px; font-size:11px; color:var(--muted); line-height:1.6; text-align:center;}
+  footer a{color:var(--classico);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Precificação · Mercado Livre</div>
+    <h1>Calculadora de Precificação</h1>
+    <p>Preencha os custos uma vez. O frete (custo dos Envios) é calculado automaticamente pela tabela oficial, comparando peso físico e volumétrico, e Clássico x Premium aparecem lado a lado.</p>
+  </header>
+
+  <div class="grid">
+
+    <!-- INPUT COLUMN -->
+    <div>
+      <div class="card">
+        <h2>Produto</h2>
+
+        <div class="field">
+          <label for="precoVenda">Preço de venda</label>
+          <div class="prefix-wrap"><span>R$</span>
+            <input type="text" id="precoVenda" inputmode="decimal" value="59.90">
+          </div>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label for="custoProduto">Custo do produto</label>
+            <div class="prefix-wrap"><span>R$</span>
+              <input type="text" id="custoProduto" inputmode="decimal" value="20.00">
+            </div>
+          </div>
+          <div class="field">
+            <label for="outrosCustos">Outros custos</label>
+            <div class="prefix-wrap"><span>R$</span>
+              <input type="text" id="outrosCustos" inputmode="decimal" value="2.00">
+            </div>
+          </div>
+        </div>
+        <div class="field" style="margin-top:-6px;">
+          <span class="hint">"Outros custos" = embalagem, etiqueta, insumo, custo fixo por unidade etc.</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Peso e dimensões</h2>
+        <div class="field">
+          <label for="pesoFisico">Peso físico da embalagem</label>
+          <div class="suffix-wrap"><span>kg</span>
+            <input type="text" id="pesoFisico" inputmode="decimal" value="0.5">
+          </div>
+        </div>
+        <div class="field">
+          <label>Dimensões da embalagem (cm)</label>
+          <div class="row3">
+            <div class="prefix-wrap"><span>C</span><input type="text" id="dimC" inputmode="decimal" value="20"></div>
+            <div class="prefix-wrap"><span>L</span><input type="text" id="dimL" inputmode="decimal" value="15"></div>
+            <div class="prefix-wrap"><span>A</span><input type="text" id="dimA" inputmode="decimal" value="10"></div>
+          </div>
+          <div class="hint">Peso volumétrico = (C × L × A) ÷ 6000. O Meli cobra pelo maior entre físico e volumétrico.</div>
+        </div>
+        <div class="weight-info">
+          <div class="box" id="boxFisico"><div class="k">Físico</div><div class="v" id="vFisico">–</div></div>
+          <div class="box" id="boxVolumetrico"><div class="k">Volumétrico</div><div class="v" id="vVolumetrico">–</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Impostos, comissão e meta</h2>
+
+        <div class="row2">
+          <div class="field">
+            <label for="impostoPct">Imposto</label>
+            <div class="suffix-wrap"><span>%</span>
+              <input type="text" id="impostoPct" inputmode="decimal" value="6.0">
+            </div>
+          </div>
+          <div class="field">
+            <label for="adsPct">Custo com Ads</label>
+            <div class="suffix-wrap"><span>%</span>
+              <input type="text" id="adsPct" inputmode="decimal" value="3.0">
+            </div>
+          </div>
+        </div>
+        <div class="hint" style="margin-top:-8px; margin-bottom:14px;">% do preço de venda reservado pra Mercado Ads (ACOS). Já entra na conta da margem e no preço ideal — assim você não é surpreendido depois.</div>
+
+        <div class="field">
+          <label for="margemDesejada">Margem de contribuição alvo</label>
+          <div class="suffix-wrap"><span>%</span>
+            <input type="text" id="margemDesejada" inputmode="decimal" value="20">
+          </div>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label for="comissaoClassico">Comissão · Clássico</label>
+            <div class="suffix-wrap"><span>%</span>
+              <input type="text" id="comissaoClassico" inputmode="decimal" value="12">
+            </div>
+          </div>
+          <div class="field">
+            <label for="comissaoPremium">Comissão · Premium</label>
+            <div class="suffix-wrap"><span>%</span>
+              <input type="text" id="comissaoPremium" inputmode="decimal" value="17">
+            </div>
+          </div>
+        </div>
+        <div class="hint" style="margin-top:-8px; margin-bottom:14px;">A % de comissão varia por categoria — confira a exata no seu anúncio e ajuste aqui.</div>
+
+        <div class="checkbox-row" id="fastFreeRow">
+          <input type="checkbox" id="ofereceFreteRapido">
+          <label for="ofereceFreteRapido">Oferecer frete grátis rápido (opcional, só se aplica a produtos abaixo de R$79 — custo de envio mais alto, mas anúncio ganha destaque)</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULTS COLUMN -->
+    <div>
+      <div class="results-grid">
+        <div class="result-card classico">
+          <div class="tag">Clássico</div>
+
+          <div class="ideal-block">
+            <div class="label">Preço ideal p/ margem de <span id="metaLabelClassico">20%</span></div>
+            <div class="num" id="idealPrecoClassico">R$ 0,00</div>
+            <div class="sub" id="idealSubClassico">considerando o peso informado</div>
+          </div>
+
+          <div class="price-line">Simulando com preço de venda de <span id="precoLabelClassico">R$ 0,00</span></div>
+          <div class="margin-hero" id="heroClassico">
+            <span class="num" id="margemValorClassico">R$ 0,00</span>
+            <span class="pct" id="margemPctClassico">(0%)</span>
+          </div>
+          <div class="gauge"><div class="fill" id="gaugeClassico"></div><div class="target-mark" id="targetClassico"></div></div>
+          <div class="gauge-label"><span>0%</span><span id="targetLabelClassico">alvo: 20%</span><span>50%+</span></div>
+
+          <table class="breakdown">
+            <tr><td>Custo do produto</td><td id="bClassicoCusto">–</td></tr>
+            <tr><td>Outros custos</td><td id="bClassicoOutros">–</td></tr>
+            <tr><td>Frete (Envios)</td><td id="bClassicoFrete">–</td></tr>
+            <tr><td>Comissão</td><td id="bClassicoComissao">–</td></tr>
+            <tr><td>Imposto</td><td id="bClassicoImposto">–</td></tr>
+            <tr><td>Ads</td><td id="bClassicoAds">–</td></tr>
+            <tr class="total"><td>Custo total</td><td id="bClassicoTotal">–</td></tr>
+          </table>
+          <div class="alert" id="alertClassico"></div>
+        </div>
+
+        <div class="result-card premium">
+          <div class="tag">Premium</div>
+
+          <div class="ideal-block">
+            <div class="label">Preço ideal p/ margem de <span id="metaLabelPremium">20%</span></div>
+            <div class="num" id="idealPrecoPremium">R$ 0,00</div>
+            <div class="sub" id="idealSubPremium">considerando o peso informado</div>
+          </div>
+
+          <div class="price-line">Simulando com preço de venda de <span id="precoLabelPremium">R$ 0,00</span></div>
+          <div class="margin-hero" id="heroPremium">
+            <span class="num" id="margemValorPremium">R$ 0,00</span>
+            <span class="pct" id="margemPctPremium">(0%)</span>
+          </div>
+          <div class="gauge"><div class="fill" id="gaugePremium"></div><div class="target-mark" id="targetPremium"></div></div>
+          <div class="gauge-label"><span>0%</span><span id="targetLabelPremium">alvo: 20%</span><span>50%+</span></div>
+
+          <table class="breakdown">
+            <tr><td>Custo do produto</td><td id="bPremiumCusto">–</td></tr>
+            <tr><td>Outros custos</td><td id="bPremiumOutros">–</td></tr>
+            <tr><td>Frete (Envios)</td><td id="bPremiumFrete">–</td></tr>
+            <tr><td>Comissão</td><td id="bPremiumComissao">–</td></tr>
+            <tr><td>Imposto</td><td id="bPremiumImposto">–</td></tr>
+            <tr><td>Ads</td><td id="bPremiumAds">–</td></tr>
+            <tr class="total"><td>Custo total</td><td id="bPremiumTotal">–</td></tr>
+          </table>
+          <div class="alert" id="alertPremium"></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <h2>Frete aplicado</h2>
+        <div class="freight-note">
+          <div class="item"><div class="k">Faixa de peso usada</div><div class="v"><b id="faixaPeso">–</b></div></div>
+          <div class="item"><div class="k">Faixa de preço usada</div><div class="v"><b id="faixaPreco">–</b></div></div>
+          <div class="item"><div class="k">Tabela de referência</div><div class="v">Reputação verde / sem reputação (desconto já incluído)</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Valores de frete conforme tabela oficial "Custos dos Envios no Mercado Livre" (Envios Full, Coleta e Agências), reputação verde ou sem reputação, atualizada em março de 2026.<br>
+    Produtos abaixo de R$19 pagam no máximo metade do preço do produto de frete. Comissão e imposto são estimativas que você ajusta manualmente por categoria/regime tributário.
+  </footer>
+</div>
+
+<script>
+// ---- Freight table (price columns: 0-18.99 | 19-48.99 | 49-78.99 | 79-99.99 | 100-119.99 | 120-149.99 | 150-199.99 | 200+) ----
+const weightUpperBounds = [0.3,0.5,1,1.5,2,3,4,5,6,7,8,9,11,13,15,17,20,25,30,40,50,60,70,80,90,100,125,150,Infinity];
+const weightLabels = ["até 0,3 kg","0,3 a 0,5 kg","0,5 a 1 kg","1 a 1,5 kg","1,5 a 2 kg","2 a 3 kg","3 a 4 kg","4 a 5 kg","5 a 6 kg","6 a 7 kg","7 a 8 kg","8 a 9 kg","9 a 11 kg","11 a 13 kg","13 a 15 kg","15 a 17 kg","17 a 20 kg","20 a 25 kg","25 a 30 kg","30 a 40 kg","40 a 50 kg","50 a 60 kg","60 a 70 kg","70 a 80 kg","80 a 90 kg","90 a 100 kg","100 a 125 kg","125 a 150 kg","mais de 150 kg"];
+const priceLabels = ["R$0 a R$18,99","R$19 a R$48,99","R$49 a R$78,99","R$79 a R$99,99","R$100 a R$119,99","R$120 a R$149,99","R$150 a R$199,99","a partir de R$200"];
+
+const freightTable = [
+ [5.65,6.55,7.75,12.35,14.35,16.45,18.45,20.95],
+ [5.95,6.65,7.85,13.25,15.45,17.65,19.85,22.55],
+ [6.05,6.75,7.95,13.85,16.15,18.45,20.75,23.65],
+ [6.15,6.85,8.05,14.15,16.45,18.85,21.15,24.65],
+ [6.25,6.95,8.15,14.45,16.85,19.25,21.65,24.65],
+ [6.35,7.95,8.55,15.75,18.35,21.05,23.65,26.25],
+ [6.45,8.15,8.95,17.05,19.85,22.65,25.55,28.35],
+ [6.55,8.35,9.75,18.45,21.55,24.65,27.75,30.75],
+ [6.65,8.55,9.95,25.45,28.55,32.65,35.75,39.75],
+ [6.75,8.75,10.15,27.05,31.05,36.05,40.05,44.05],
+ [6.85,8.95,10.35,28.85,33.65,38.45,43.25,48.05],
+ [6.95,9.15,10.55,29.65,34.55,39.55,44.45,49.35],
+ [7.05,9.55,10.95,41.25,48.05,54.95,61.75,68.65],
+ [7.15,9.95,11.35,42.15,49.25,56.25,63.25,70.25],
+ [7.25,10.15,11.55,45.05,52.45,59.95,67.45,74.95],
+ [7.35,10.35,11.75,48.55,56.05,63.55,70.75,78.65],
+ [7.45,10.55,11.95,54.75,63.85,72.95,82.05,91.15],
+ [7.65,10.95,12.15,64.05,75.05,84.75,95.35,105.95],
+ [7.75,11.15,12.35,65.95,75.45,85.55,96.25,106.95],
+ [7.85,11.35,12.55,67.75,78.95,88.95,99.15,107.05],
+ [7.95,11.55,12.75,70.25,81.05,92.05,102.55,110.75],
+ [8.05,11.75,12.95,74.95,86.45,98.15,109.35,118.15],
+ [8.15,11.95,13.15,80.25,92.95,105.05,117.15,126.55],
+ [8.25,12.15,13.35,83.95,97.05,109.85,122.45,132.25],
+ [8.35,12.35,13.55,93.25,107.45,122.05,136.05,146.95],
+ [8.45,12.55,13.75,106.55,123.95,139.55,155.55,167.95],
+ [8.55,12.75,13.95,119.25,138.05,156.05,173.95,187.95],
+ [8.65,12.75,14.15,126.55,146.15,165.65,184.65,199.45],
+ [8.75,12.95,14.35,166.15,192.45,217.55,242.55,261.95]
+];
+
+const freightFastTable = [12.35,13.25,13.85,14.15,14.45,15.75,17.05,18.45,25.45,27.05,28.85,29.65,41.25,42.15,45.05,48.55,54.75,64.05,65.95,67.75,70.25,74.95,80.25,83.95,93.25,106.55,119.25,126.55,166.15];
+
+function weightIndex(w){
+  for(let i=0;i<weightUpperBounds.length;i++){ if(w < weightUpperBounds[i]-1e-9) return i; }
+  return weightUpperBounds.length-1;
+}
+function priceIndex(p){
+  if(p<19) return 0;
+  if(p<49) return 1;
+  if(p<79) return 2;
+  if(p<100) return 3;
+  if(p<120) return 4;
+  if(p<150) return 5;
+  if(p<200) return 6;
+  return 7;
+}
+function getFreight(price, weight, offerFast){
+  const wi = weightIndex(weight);
+  const pi = priceIndex(price);
+  let freight = freightTable[wi][pi];
+  if(offerFast && price < 79){
+    freight = freightFastTable[wi];
+  }
+  if(price < 19){
+    freight = Math.min(freight, price/2);
+  }
+  return {freight, wi, pi};
+}
+
+function num(id){
+  const el = document.getElementById(id);
+  const raw = (el.value || "0").toString().trim().replace(",", ".");
+  const v = parseFloat(raw);
+  return isNaN(v) ? 0 : v;
+}
+function fmtR$(v){
+  return "R$ " + v.toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+function fmtKg(v){
+  return v.toLocaleString('pt-BR', {minimumFractionDigits:3, maximumFractionDigits:3}) + " kg";
+}
+
+function suggestPrice(fixedCostsBase, comissaoPct, impostoPct, adsPct, targetPct, weight, offerFast, startPrice){
+  // fixedCostsBase = custoProduto + outrosCustos (doesn't depend on price)
+  const denom = 1 - (comissaoPct + impostoPct + adsPct + targetPct)/100;
+  if(denom <= 0.001) return null;
+  let price = startPrice > 0 ? startPrice : 50;
+  for(let i=0;i<20;i++){
+    const {freight} = getFreight(price, weight, offerFast);
+    const newPrice = (fixedCostsBase + freight) / denom;
+    if(Math.abs(newPrice - price) < 0.005){ price = newPrice; break; }
+    price = newPrice;
+  }
+  return price;
+}
+
+function calc(){
+  const precoVenda = num('precoVenda');
+  const custoProduto = num('custoProduto');
+  const outrosCustos = num('outrosCustos');
+  const pesoFisico = num('pesoFisico');
+  const dimC = num('dimC'), dimL = num('dimL'), dimA = num('dimA');
+  const pesoVolumetrico = (dimC * dimL * dimA) / 6000;
+  const pesoConsiderado = Math.max(pesoFisico, pesoVolumetrico);
+  const impostoPct = num('impostoPct');
+  const adsPct = num('adsPct');
+  const margemDesejada = num('margemDesejada');
+  const comissaoClassico = num('comissaoClassico');
+  const comissaoPremium = num('comissaoPremium');
+
+  const fastRow = document.getElementById('fastFreeRow');
+  if(precoVenda > 0 && precoVenda < 79){
+    fastRow.classList.remove('disabled');
+  } else {
+    fastRow.classList.add('disabled');
+    document.getElementById('ofereceFreteRapido').checked = false;
+  }
+  const offerFast = document.getElementById('ofereceFreteRapido').checked;
+
+  // weight display
+  document.getElementById('vFisico').textContent = fmtKg(pesoFisico);
+  document.getElementById('vVolumetrico').textContent = fmtKg(pesoVolumetrico);
+  document.getElementById('boxFisico').classList.toggle('active', pesoFisico >= pesoVolumetrico);
+  document.getElementById('boxVolumetrico').classList.toggle('active', pesoVolumetrico > pesoFisico);
+
+  const {freight, wi, pi} = getFreight(precoVenda, pesoConsiderado, offerFast);
+  document.getElementById('faixaPeso').textContent = weightLabels[wi];
+  document.getElementById('faixaPreco').textContent = priceLabels[pi] + (offerFast && precoVenda < 79 ? " (frete grátis rápido)" : "");
+
+  function renderModality(prefix, comissaoPct){
+    const comissaoValor = precoVenda * comissaoPct/100;
+    const impostoValor = precoVenda * impostoPct/100;
+    const adsValor = precoVenda * adsPct/100;
+    const custoTotal = custoProduto + outrosCustos + freight + comissaoValor + impostoValor + adsValor;
+    const margemValor = precoVenda - custoTotal;
+    const margemPct = precoVenda > 0 ? (margemValor/precoVenda*100) : 0;
+
+    // Preço ideal para bater a margem alvo (sempre calculado, independente do preço digitado)
+    const precoIdeal = suggestPrice(custoProduto + outrosCustos, comissaoPct, impostoPct, adsPct, margemDesejada, pesoConsiderado, offerFast, precoVenda);
+
+    document.getElementById('metaLabel'+prefix).textContent = margemDesejada.toFixed(0) + "%";
+    if(precoIdeal){
+      document.getElementById('idealPreco'+prefix).textContent = fmtR$(precoIdeal);
+      const { freight: freightIdeal } = getFreight(precoIdeal, pesoConsiderado, offerFast);
+      document.getElementById('idealSub'+prefix).textContent = "frete estimado nesse preço: " + fmtR$(freightIdeal);
+    } else {
+      document.getElementById('idealPreco'+prefix).textContent = "—";
+      document.getElementById('idealSub'+prefix).textContent = "meta inatingível com os custos % informados";
+    }
+
+    document.getElementById('precoLabel'+prefix).textContent = fmtR$(precoVenda);
+    document.getElementById('margemValor'+prefix).textContent = fmtR$(margemValor);
+    document.getElementById('margemPct'+prefix).textContent = "(" + margemPct.toFixed(1).replace('.',',') + "%)";
+    document.getElementById('b'+prefix+'Custo').textContent = fmtR$(custoProduto);
+    document.getElementById('b'+prefix+'Outros').textContent = fmtR$(outrosCustos);
+    document.getElementById('b'+prefix+'Frete').textContent = fmtR$(freight);
+    document.getElementById('b'+prefix+'Comissao').textContent = fmtR$(comissaoValor) + " (" + comissaoPct.toFixed(1).replace('.',',') + "%)";
+    document.getElementById('b'+prefix+'Imposto').textContent = fmtR$(impostoValor);
+    document.getElementById('b'+prefix+'Ads').textContent = fmtR$(adsValor) + " (" + adsPct.toFixed(1).replace('.',',') + "%)";
+    document.getElementById('b'+prefix+'Total').textContent = fmtR$(custoTotal);
+
+    const hero = document.getElementById('hero'+prefix);
+    hero.classList.toggle('positive', margemPct >= margemDesejada);
+    hero.classList.toggle('negative', margemPct < margemDesejada);
+
+    const gauge = document.getElementById('gauge'+prefix);
+    const pctClamped = Math.max(0, Math.min(100, (margemPct/50)*100));
+    gauge.style.width = pctClamped + "%";
+    gauge.style.background = margemPct >= margemDesejada ? "var(--teal)" : (margemPct >= 0 ? "var(--amber)" : "var(--red)");
+    const targetMark = document.getElementById('target'+prefix);
+    targetMark.style.left = Math.max(0, Math.min(100, (margemDesejada/50)*100)) + "%";
+    document.getElementById('targetLabel'+prefix).textContent = "alvo: " + margemDesejada.toFixed(0) + "%";
+
+    const alertBox = document.getElementById('alert'+prefix);
+    if(!precoIdeal){
+      alertBox.className = "alert warn";
+      alertBox.textContent = "Comissão + imposto + Ads + margem alvo somam 100% ou mais do preço. Reduza a margem alvo ou revise os custos percentuais.";
+    } else if(precoVenda < precoIdeal - 0.01){
+      alertBox.className = "alert warn";
+      alertBox.textContent = "Seu preço atual está " + fmtR$(precoIdeal - precoVenda) + " abaixo do preço ideal pra bater essa meta.";
+    } else if(precoVenda > precoIdeal + 0.01){
+      alertBox.className = "alert ok";
+      alertBox.textContent = "Seu preço atual está " + fmtR$(precoVenda - precoIdeal) + " acima do preço ideal — margem passou da meta.";
+    } else {
+      alertBox.className = "alert ok";
+      alertBox.textContent = "Preço atual bate exatamente a meta de margem.";
+    }
+  }
+
+  renderModality('Classico', comissaoClassico);
+  renderModality('Premium', comissaoPremium);
+}
+
+document.querySelectorAll('input').forEach(el => {
+  el.addEventListener('input', calc);
+  el.addEventListener('change', calc);
+});
+calc();
+</script>
+</body>
+</html>
