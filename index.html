@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏷️</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧮</text></svg>">
 <title>Calculadora de Precificação — Mercado Livre</title>
 <style>
   :root{
@@ -166,6 +166,12 @@
 
   footer{margin-top:26px; font-size:11px; color:var(--muted); line-height:1.6; text-align:center;}
   footer a{color:var(--classico);}
+  .reset-wrap{text-align:center; margin-top:22px;}
+  .reset-btn{
+    background:none; border:1px solid var(--line); color:var(--muted); font-size:11.5px;
+    padding:6px 14px; border-radius:20px; cursor:pointer; font-family:var(--sans);
+  }
+  .reset-btn:hover{background:var(--red-soft); color:var(--red); border-color:var(--red);}
 </style>
 </head>
 <body>
@@ -359,6 +365,10 @@
     Valores de frete conforme tabela oficial "Custos dos Envios no Mercado Livre" (Envios Full, Coleta e Agências), reputação verde ou sem reputação, atualizada em março de 2026.<br>
     Produtos abaixo de R$19 pagam no máximo metade do preço do produto de frete. Comissão e imposto são estimativas que você ajusta manualmente por categoria/regime tributário.
   </footer>
+
+  <div class="reset-wrap">
+    <button class="reset-btn" id="resetBtn" type="button">Limpar todos os campos</button>
+  </div>
 </div>
 
 <script>
@@ -556,6 +566,15 @@ document.querySelectorAll('input').forEach(el => {
   el.addEventListener('input', calc);
   el.addEventListener('change', calc);
 });
+
+document.getElementById('resetBtn').addEventListener('click', function(){
+  const confirmar = window.confirm("Tem certeza que deseja apagar todos os dados preenchidos? Essa ação não pode ser desfeita.");
+  if(!confirmar) return;
+  document.querySelectorAll('input[type=text]').forEach(el => el.value = '');
+  document.getElementById('ofereceFreteRapido').checked = false;
+  calc();
+});
+
 calc();
 </script>
 </body>
