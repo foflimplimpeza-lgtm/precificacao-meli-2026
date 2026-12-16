@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧮</text></svg>">
+<title>Calculadora de Precificação — Shopee</title>
+<style>
+  :root{
+    --bg: #F2F4F7;
+    --card: #FFFFFF;
+    --ink: #14181F;
+    --muted: #6B7280;
+    --line: #E1E5EB;
+    --line-soft: #EEF1F5;
+    --teal: #0E7C66;
+    --teal-soft: #E4F3EF;
+    --red: #C4432B;
+    --red-soft: #FBEAE6;
+    --amber: #B8860B;
+    --amber-soft: #FBF3DF;
+    --classico: #2B4C7E;
+    --classico-soft: #EAF0F9;
+    --premium: #6B3FA0;
+    --premium-soft: #F1EAF8;
+    --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px; margin:0 auto; padding:28px 20px 80px;}
+  header{margin-bottom:22px;}
+  header .eyebrow{
+    font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted);
+    font-weight:600; margin-bottom:6px;
+  }
+  header h1{font-size:24px; margin:0 0 6px; letter-spacing:-0.01em;}
+  header p{margin:0; color:var(--muted); font-size:13.5px; max-width:640px; line-height:1.5;}
+
+  .grid{display:grid; grid-template-columns: 360px 1fr; gap:18px;}
+  @media (max-width: 900px){ .grid{grid-template-columns:1fr;} }
+
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:12px;
+    padding:20px;
+  }
+  .card + .card{margin-top:18px;}
+  .card h2{
+    font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted);
+    margin:0 0 16px; font-weight:700;
+  }
+
+  .field{margin-bottom:14px;}
+  .field label{
+    display:block; font-size:12.5px; font-weight:600; margin-bottom:5px; color:var(--ink);
+  }
+  .field .hint{font-size:11px; color:var(--muted); margin-top:4px; line-height:1.4;}
+  .field input[type=text], .field input[type=number]{
+    width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:7px;
+    font-family:var(--mono); font-size:14px; background:#fff; color:var(--ink);
+  }
+  .field input:focus{outline:2px solid var(--classico); outline-offset:1px; border-color:var(--classico);}
+  .row3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;}
+  .row2{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+  .prefix-wrap{position:relative;}
+  .prefix-wrap span{
+    position:absolute; left:10px; top:50%; transform:translateY(-50%);
+    font-family:var(--mono); font-size:13px; color:var(--muted); pointer-events:none;
+  }
+  .prefix-wrap input{padding-left:28px !important;}
+  .suffix-wrap{position:relative;}
+  .suffix-wrap span{
+    position:absolute; right:10px; top:50%; transform:translateY(-50%);
+    font-family:var(--mono); font-size:13px; color:var(--muted); pointer-events:none;
+  }
+  .suffix-wrap input{padding-right:26px !important;}
+
+  .checkbox-row{
+    display:flex; align-items:flex-start; gap:8px; padding:10px 12px; background:var(--line-soft);
+    border-radius:8px; margin-bottom:14px;
+  }
+  .checkbox-row input{margin-top:3px;}
+  .checkbox-row label{font-size:12.5px; line-height:1.4; color:var(--ink);}
+  .checkbox-row.disabled{opacity:.45; pointer-events:none;}
+
+  .weight-info{
+    display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:12px; margin-top:4px;
+  }
+  .weight-info .box{
+    background:var(--line-soft); border-radius:7px; padding:8px 10px;
+  }
+  .weight-info .box .k{color:var(--muted); font-size:10.5px; text-transform:uppercase; letter-spacing:.04em;}
+  .weight-info .box .v{font-family:var(--mono); font-size:14px; margin-top:2px;}
+  .weight-info .box.active{background:var(--teal-soft); color:var(--teal);}
+  .weight-info .box.active .k{color:var(--teal);}
+
+  .results-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  @media (max-width: 640px){ .results-grid{grid-template-columns:1fr;} }
+
+  .result-card{
+    background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px;
+    border-top:4px solid var(--classico);
+  }
+  .result-card.premium{border-top-color:var(--premium);}
+  .result-card .tag{
+    display:inline-block; font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase;
+    color:var(--classico); margin-bottom:4px;
+  }
+  .result-card.premium .tag{color:var(--premium);}
+  .result-card .price-line{font-size:12px; color:var(--muted); margin-bottom:16px;}
+
+  .ideal-block{
+    background:var(--classico-soft); border-radius:9px; padding:14px 16px; margin-bottom:16px;
+  }
+  .result-card.premium .ideal-block{background:var(--premium-soft);}
+  .ideal-block .label{font-size:10.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); font-weight:700; margin-bottom:5px;}
+  .ideal-block .num{font-family:var(--mono); font-size:28px; font-weight:700; color:var(--classico); line-height:1;}
+  .result-card.premium .ideal-block .num{color:var(--premium);}
+  .ideal-block .sub{font-size:11px; color:var(--muted); margin-top:5px;}
+  .ideal-fast{
+    margin-top:12px; padding-top:10px; border-top:1px dashed var(--line);
+  }
+  .ideal-fast .label{font-size:10.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); font-weight:700; margin-bottom:4px;}
+  .ideal-fast .num2{font-family:var(--mono); font-size:20px; font-weight:700; color:var(--ink); line-height:1.1;}
+  .ideal-fast .num2 small{font-size:12px; font-weight:600; color:var(--muted); margin-left:6px;}
+  .ideal-fast .sub{font-size:11px; color:var(--muted); margin-top:4px;}
+
+
+  .margin-hero{margin-bottom:16px;}
+  .margin-hero .num{font-family:var(--mono); font-size:32px; font-weight:600; line-height:1;}
+  .margin-hero .pct{font-family:var(--mono); font-size:15px; color:var(--muted); margin-left:6px;}
+  .margin-hero.positive .num{color:var(--teal);}
+  .margin-hero.negative .num{color:var(--red);}
+
+  .gauge{
+    height:8px; border-radius:5px; background:var(--line-soft); overflow:hidden; position:relative; margin-bottom:6px;
+  }
+  .gauge .fill{height:100%; border-radius:5px; transition:width .2s ease;}
+  .gauge .target-mark{
+    position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--ink); opacity:.5;
+  }
+  .gauge-label{display:flex; justify-content:space-between; font-size:10.5px; color:var(--muted); margin-bottom:14px;}
+
+  .breakdown{width:100%; border-collapse:collapse; font-size:12.5px;}
+  .breakdown td{padding:6px 0; border-bottom:1px solid var(--line-soft);}
+  .breakdown td:first-child{color:var(--muted);}
+  .breakdown td:last-child{text-align:right; font-family:var(--mono);}
+  .breakdown tr.total td{font-weight:700; color:var(--ink); border-top:1px solid var(--line); border-bottom:none; padding-top:9px;}
+
+  .alert{
+    margin-top:14px; padding:10px 12px; border-radius:8px; font-size:12px; line-height:1.5;
+  }
+  .alert.warn{background:var(--red-soft); color:#8A2E1C;}
+  .alert.ok{background:var(--teal-soft); color:#0A5C4D;}
+
+  .freight-note{
+    display:grid; grid-template-columns:1fr 1fr 1.4fr; gap:14px; margin-top:4px;
+  }
+  .freight-note .item{
+    background:var(--line-soft); border-radius:8px; padding:10px 12px;
+  }
+  .freight-note .item .k{
+    font-size:10.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); font-weight:700; margin-bottom:4px;
+  }
+  .freight-note .item .v{
+    font-size:13px; color:var(--ink); line-height:1.35;
+  }
+  .freight-note .item .v b{font-family:var(--mono); font-weight:700;}
+  @media (max-width: 640px){ .freight-note{grid-template-columns:1fr;} }
+
+  footer{margin-top:26px; font-size:11px; color:var(--muted); line-height:1.6; text-align:center;}
+  footer a{color:var(--classico);}
+  .reset-wrap{text-align:center; margin-top:22px;}
+  .reset-btn{
+    background:none; border:1px solid var(--line); color:var(--muted); font-size:11.5px;
+    padding:6px 14px; border-radius:20px; cursor:pointer; font-family:var(--sans);
+  }
+  .reset-btn:hover{background:var(--red-soft); color:var(--red); border-color:var(--red);}
+
+  .sitenav{display:flex; gap:6px; margin-bottom:18px;}
+  .sitenav a{
+    font-size:12.5px; font-weight:600; text-decoration:none; color:var(--muted);
+    padding:6px 14px; border:1px solid var(--line); border-radius:20px; background:var(--card);
+  }
+  .sitenav a:hover{color:var(--ink);}
+  .sitenav a.active{background:var(--ink); color:#fff; border-color:var(--ink);}
+  .seg{display:grid; grid-template-columns:1fr 1fr; gap:6px;}
+  .seg label{cursor:pointer;}
+  .seg input{position:absolute; opacity:0; pointer-events:none;}
+  .seg span{
+    display:block; text-align:center; padding:9px 10px; border:1px solid var(--line); border-radius:8px;
+    font-size:13px; font-weight:700; color:var(--muted); background:#fff;
+  }
+  .seg input:checked + span{background:var(--ink); color:#fff; border-color:var(--ink);}
+  .seg input:focus-visible + span{outline:2px solid var(--classico); outline-offset:2px;}
+  .result-card.shopee{border-top-color:#E8532B;}
+  .result-card.shopee .tag{color:#E8532B;}
+  .result-card.shopee .ideal-block{background:#FDEEE9;}
+  .result-card.shopee .ideal-block .num{color:#E8532B;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="sitenav">
+    <a href="./">Mercado Livre</a>
+    <a href="shopee.html" class="active">Shopee</a>
+  </nav>
+
+  <header>
+    <div class="eyebrow">Precificação · Shopee</div>
+    <h1>Calculadora de Precificação</h1>
+    <p>Preencha os custos uma vez. A comissão da Shopee (percentual + taxa fixa por faixa de preço) é calculada automaticamente, e o preço ideal para a sua margem de contribuição aparece na hora. Escolha CNPJ ou CPF.</p>
+  </header>
+
+  <div class="grid">
+
+    <!-- INPUT COLUMN -->
+    <div>
+      <div class="card">
+        <h2>Tipo de vendedor</h2>
+        <div class="seg" role="radiogroup" aria-label="Tipo de vendedor">
+          <label><input type="radio" name="vend" value="cnpj" checked><span>CNPJ</span></label>
+          <label><input type="radio" name="vend" value="cpf"><span>CPF</span></label>
+        </div>
+        <div class="checkbox-row" id="cpfRow" style="display:none; margin-top:14px; margin-bottom:0;">
+          <input type="checkbox" id="over450" checked>
+          <label for="over450">Passo de 450 pedidos em 90 dias (cobra mais R$ 3,00 por item vendido). Desmarque se tiver menos de 450 pedidos.</label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Produto</h2>
+
+        <div class="field">
+          <label for="precoVenda">Preço de venda</label>
+          <div class="prefix-wrap"><span>R$</span>
+            <input type="text" id="precoVenda" inputmode="decimal" value="59.90">
+          </div>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label for="custoProduto">Custo do produto</label>
+            <div class="prefix-wrap"><span>R$</span>
+              <input type="text" id="custoProduto" inputmode="decimal" value="20.00">
+            </div>
+          </div>
+          <div class="field">
+            <label for="outrosCustos">Outros custos</label>
+            <div class="prefix-wrap"><span>R$</span>
+              <input type="text" id="outrosCustos" inputmode="decimal" value="2.00">
+            </div>
+          </div>
+        </div>
+        <div class="field" style="margin-top:-6px; margin-bottom:0;">
+          <span class="hint">"Outros custos" = embalagem, etiqueta, insumo, custo fixo por unidade etc. Frete não entra aqui: na Shopee ele já está coberto pela comissão e pelo subsídio.</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Imposto, Ads e meta</h2>
+
+        <div class="row2">
+          <div class="field">
+            <label for="impostoPct">Imposto</label>
+            <div class="suffix-wrap"><span>%</span>
+              <input type="text" id="impostoPct" inputmode="decimal" value="6.0">
+            </div>
+          </div>
+          <div class="field">
+            <label for="adsPct">Custo com Ads</label>
+            <div class="suffix-wrap"><span>%</span>
+              <input type="text" id="adsPct" inputmode="decimal" value="3.0">
+            </div>
+          </div>
+        </div>
+        <div class="hint" style="margin-top:-8px; margin-bottom:14px;">Ads é a % do preço de venda reservada para anúncios. Já entra na margem e no preço ideal.</div>
+
+        <div class="field" style="margin-bottom:0;">
+          <label for="margemDesejada">Margem de contribuição alvo</label>
+          <div class="suffix-wrap"><span>%</span>
+            <input type="text" id="margemDesejada" inputmode="decimal" value="20">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULTS COLUMN -->
+    <div>
+      <div class="result-card shopee">
+        <div class="tag">Shopee · <span id="tagVend">CNPJ</span></div>
+
+        <div class="ideal-block">
+          <div class="label">Preço ideal p/ margem de <span id="metaLabel">20%</span></div>
+          <div class="num" id="idealPreco">R$ 0,00</div>
+          <div class="sub" id="idealSub">considerando a comissão da faixa</div>
+        </div>
+
+        <div class="price-line">Simulando com preço de venda de <span id="precoLabel">R$ 0,00</span></div>
+        <div class="margin-hero" id="hero">
+          <span class="num" id="margemValor">R$ 0,00</span>
+          <span class="pct" id="margemPct">(0%)</span>
+        </div>
+        <div class="gauge"><div class="fill" id="gauge"></div><div class="target-mark" id="target"></div></div>
+        <div class="gauge-label"><span>0%</span><span id="targetLabel">alvo: 20%</span><span>50%+</span></div>
+
+        <table class="breakdown">
+          <tr><td>Custo do produto</td><td id="bCusto">–</td></tr>
+          <tr><td>Outros custos</td><td id="bOutros">–</td></tr>
+          <tr><td>Comissão Shopee</td><td id="bComissao">–</td></tr>
+          <tr id="rowCpf"><td>Taxa vendedor CPF</td><td id="bCpf">–</td></tr>
+          <tr><td>Imposto</td><td id="bImposto">–</td></tr>
+          <tr><td>Ads</td><td id="bAds">–</td></tr>
+          <tr class="total"><td>Custo total</td><td id="bTotal">–</td></tr>
+        </table>
+        <div class="alert" id="alertBox"></div>
+        <div class="alert warn" id="noticeBox" style="display:none;"></div>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <h2>Comissão aplicada</h2>
+        <div class="freight-note">
+          <div class="item"><div class="k">Faixa de preço usada</div><div class="v"><b id="faixaPreco">–</b></div></div>
+          <div class="item"><div class="k">Comissão nessa faixa</div><div class="v"><b id="faixaComissao">–</b></div></div>
+          <div class="item"><div class="k">Taxa extra</div><div class="v" id="faixaExtra">–</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Comissões conforme a política da Shopee para vendedores CNPJ e CPF (publicada em setembro de 2026; Programa de Frete Grátis atualizado em 01/10/2026). A comissão já inclui a taxa de transação e é cobrada só sobre o valor do produto.<br>
+    O frete não entra na conta porque a Shopee o subsidia (R$ 20, R$ 30 ou R$ 40 conforme o preço do item) e, segundo a política, já está coberto pela comissão e pela taxa fixa.<br>
+    O imposto é calculado sobre o preço cadastrado (cartão/boleto), o cenário mais conservador. Em vendas no Pix a nota fiscal sai com valor menor (subsídio Pix de 5% a 8% em itens a partir de R$ 80), o imposto cai e o líquido recebido é o mesmo.
+  </footer>
+
+  <div class="reset-wrap">
+    <button class="reset-btn" id="resetBtn" type="button">Limpar todos os campos</button>
+  </div>
+</div>
+
+<script>
+// Faixas de comissão Shopee (vendedor CNPJ e CPF). A comissão já inclui a taxa de transação.
+const TIERS = [
+  {lo:0,   hi:80,       pct:20, fixed:4.5, label:"Até R$ 79,99"},
+  {lo:80,  hi:100,      pct:14, fixed:16,  label:"R$ 80 a R$ 99,99"},
+  {lo:100, hi:200,      pct:14, fixed:20,  label:"R$ 100 a R$ 199,99"},
+  {lo:200, hi:500,      pct:14, fixed:26,  label:"R$ 200 a R$ 499,99"},
+  {lo:500, hi:Infinity, pct:14, fixed:26,  label:"A partir de R$ 500"}
+];
+const CPF_FEE = 3.00; // taxa extra por item (CPF com mais de 450 pedidos em 90 dias)
+
+function tierIndex(p){
+  for(let i=0;i<TIERS.length;i++){ if(p < TIERS[i].hi) return i; }
+  return TIERS.length-1;
+}
+
+function feeAt(price, seller, over450){
+  const t = TIERS[tierIndex(price)];
+  let fixed = t.fixed, half = false;
+  if(seller === 'cnpj' && price < 9){ fixed = price/2; half = true; } // abaixo de R$9: adicional = metade do preço
+  const pctValue = price * t.pct/100;
+  const cpfFee = (seller === 'cpf' && over450) ? CPF_FEE : 0;
+  return {tier:t, pctValue, fixed, half, cpfFee, comissao: pctValue + fixed, total: pctValue + fixed + cpfFee};
+}
+
+function buildRegimes(seller){
+  const r = [];
+  TIERS.forEach((t,i)=>{
+    if(i === 0 && seller === 'cnpj'){
+      r.push({lo:0, hi:9,    pct:t.pct, konst:0,       frac:0.5});
+      r.push({lo:9, hi:t.hi, pct:t.pct, konst:t.fixed, frac:0});
+    } else {
+      r.push({lo:t.lo, hi:t.hi, pct:t.pct, konst:t.fixed, frac:0});
+    }
+  });
+  return r;
+}
+
+// Menor preço que entrega a margem alvo, testando faixa por faixa (a comissão dá saltos entre faixas)
+function idealPrice(base, othersPct, meta, seller, over450){
+  const cpf = (seller === 'cpf' && over450) ? CPF_FEE : 0;
+  let best = null;
+  buildRegimes(seller).forEach(r=>{
+    const d = 1 - (r.pct + othersPct + meta)/100 - r.frac;
+    if(d <= 0.0001) return;
+    let p = (base + r.konst + cpf) / d;
+    if(p >= r.hi) return;      // não cabe nessa faixa
+    if(p < r.lo) p = r.lo;     // a faixa só começa mais acima: esse é o preço mínimo dela
+    if(p <= 0) return;
+    if(best === null || p < best) best = p;
+  });
+  return best;
+}
+
+function num(id){
+  const el = document.getElementById(id);
+  const raw = (el.value || "0").toString().trim().replace(",", ".");
+  const v = parseFloat(raw);
+  return isNaN(v) ? 0 : v;
+}
+function fmtR$(v){
+  return "R$ " + v.toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+function fmtPct(v){ return v.toFixed(1).replace('.',',') + "%"; }
+
+function calc(){
+  const precoVenda = num('precoVenda');
+  const custoProduto = num('custoProduto');
+  const outrosCustos = num('outrosCustos');
+  const impostoPct = num('impostoPct');
+  const adsPct = num('adsPct');
+  const margemDesejada = num('margemDesejada');
+  const seller = document.querySelector('input[name="vend"]:checked').value;
+  const over450 = document.getElementById('over450').checked;
+
+  document.getElementById('cpfRow').style.display = seller === 'cpf' ? 'flex' : 'none';
+  document.getElementById('rowCpf').style.display = seller === 'cpf' ? '' : 'none';
+  document.getElementById('tagVend').textContent = seller === 'cpf' ? 'CPF' : 'CNPJ';
+
+  const fee = feeAt(precoVenda, seller, over450);
+  const impostoValor = precoVenda * impostoPct/100;
+  const adsValor = precoVenda * adsPct/100;
+  const custoTotal = custoProduto + outrosCustos + fee.comissao + fee.cpfFee + impostoValor + adsValor;
+  const margemValor = precoVenda - custoTotal;
+  const margemPct = precoVenda > 0 ? (margemValor/precoVenda*100) : 0;
+
+  // Preço ideal
+  const base = custoProduto + outrosCustos;
+  const precoIdeal = idealPrice(base, impostoPct + adsPct, margemDesejada, seller, over450);
+  document.getElementById('metaLabel').textContent = margemDesejada.toFixed(0) + "%";
+  if(precoIdeal){
+    document.getElementById('idealPreco').textContent = fmtR$(precoIdeal);
+    const f = feeAt(precoIdeal, seller, over450);
+    const custoIdeal = base + f.total + precoIdeal*(impostoPct+adsPct)/100;
+    const margemIdeal = (precoIdeal - custoIdeal)/precoIdeal*100;
+    let sub = "comissão nesse preço: " + fmtR$(f.comissao + f.cpfFee) + " (" + f.tier.label.toLowerCase() + ")";
+    if(Math.abs(margemIdeal - margemDesejada) > 0.05){
+      sub += " · margem nesse preço: " + fmtPct(margemIdeal) + " (é o menor preço da faixa)";
+    }
+    document.getElementById('idealSub').textContent = sub;
+  } else {
+    document.getElementById('idealPreco').textContent = "—";
+    document.getElementById('idealSub').textContent = "meta inatingível com os custos % informados";
+  }
+
+  // Simulação
+  document.getElementById('precoLabel').textContent = fmtR$(precoVenda);
+  document.getElementById('margemValor').textContent = fmtR$(margemValor);
+  document.getElementById('margemPct').textContent = "(" + fmtPct(margemPct) + ")";
+  document.getElementById('bCusto').textContent = fmtR$(custoProduto);
+  document.getElementById('bOutros').textContent = fmtR$(outrosCustos);
+  const fixoTxt = fee.half ? "metade do preço" : fmtR$(fee.fixed);
+  document.getElementById('bComissao').textContent = fmtR$(fee.comissao) + " (" + fee.tier.pct + "% + " + fixoTxt + ")";
+  document.getElementById('bCpf').textContent = fmtR$(fee.cpfFee);
+  document.getElementById('bImposto').textContent = fmtR$(impostoValor) + " (" + fmtPct(impostoPct) + ")";
+  document.getElementById('bAds').textContent = fmtR$(adsValor) + " (" + fmtPct(adsPct) + ")";
+  document.getElementById('bTotal').textContent = fmtR$(custoTotal);
+
+  const hero = document.getElementById('hero');
+  hero.classList.toggle('positive', margemPct >= margemDesejada);
+  hero.classList.toggle('negative', margemPct < margemDesejada);
+
+  const gauge = document.getElementById('gauge');
+  gauge.style.width = Math.max(0, Math.min(100, (margemPct/50)*100)) + "%";
+  gauge.style.background = margemPct >= margemDesejada ? "var(--teal)" : (margemPct >= 0 ? "var(--amber)" : "var(--red)");
+  document.getElementById('target').style.left = Math.max(0, Math.min(100, (margemDesejada/50)*100)) + "%";
+  document.getElementById('targetLabel').textContent = "alvo: " + margemDesejada.toFixed(0) + "%";
+
+  const alertBox = document.getElementById('alertBox');
+  if(!precoIdeal){
+    alertBox.className = "alert warn";
+    alertBox.textContent = "Comissão + imposto + Ads + margem alvo somam 100% ou mais do preço. Reduza a margem alvo ou revise os custos percentuais.";
+  } else if(precoVenda < precoIdeal - 0.01){
+    alertBox.className = "alert warn";
+    alertBox.textContent = "Seu preço atual está " + fmtR$(precoIdeal - precoVenda) + " abaixo do preço ideal pra bater essa meta.";
+  } else if(precoVenda > precoIdeal + 0.01){
+    alertBox.className = "alert ok";
+    alertBox.textContent = "Seu preço atual está " + fmtR$(precoVenda - precoIdeal) + " acima do preço ideal — margem passou da meta.";
+  } else {
+    alertBox.className = "alert ok";
+    alertBox.textContent = "Preço atual bate exatamente a meta de margem.";
+  }
+
+  // Comissão aplicada
+  document.getElementById('faixaPreco').textContent = fee.tier.label;
+  document.getElementById('faixaComissao').textContent = fee.tier.pct + "% + " + (fee.half ? "metade do preço" : fmtR$(fee.fixed));
+  let extra = "nenhuma";
+  if(seller === 'cpf') extra = over450 ? "R$ 3,00 por item (mais de 450 pedidos em 90 dias)" : "isento (menos de 450 pedidos em 90 dias)";
+  document.getElementById('faixaExtra').textContent = extra;
+
+  // Avisos
+  const notice = document.getElementById('noticeBox');
+  let msg = "";
+  if(seller === 'cnpj' && precoVenda > 0 && precoVenda < 9){
+    msg = "Abaixo de R$ 9,00 o adicional por item é a metade do preço do produto, em vez de R$ 4,50.";
+  } else if(seller === 'cpf' && precoVenda > 0 && precoVenda < 12){
+    msg = "Para CPF abaixo de R$ 12,00 a taxa por item é regressiva (menor que a cheia). Esta calculadora usa o valor cheio, então o custo real pode ser um pouco menor.";
+  } else if(precoVenda >= 79.99 && precoVenda < 80 ){
+    msg = "Atenção: a partir de R$ 80,00 a comissão muda de faixa e o custo em reais sobe.";
+  }
+  notice.style.display = msg ? 'block' : 'none';
+  notice.textContent = msg;
+}
+
+document.querySelectorAll('input').forEach(el => {
+  el.addEventListener('input', calc);
+  el.addEventListener('change', calc);
+});
+
+document.getElementById('resetBtn').addEventListener('click', function(){
+  const confirmar = window.confirm("Tem certeza que deseja apagar todos os dados preenchidos? Essa ação não pode ser desfeita.");
+  if(!confirmar) return;
+  document.querySelectorAll('input[type=text]').forEach(el => el.value = '');
+  document.querySelector('input[name="vend"][value="cnpj"]').checked = true;
+  document.getElementById('over450').checked = true;
+  calc();
+});
+
+calc();
+
+</script>
+</body>
+</html>
