@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔢</text></svg>">
+<title>Gerador de EAN-13</title>
+<style>
+  :root{
+    --bg:#F2F4F7; --card:#FFFFFF; --ink:#14181F; --muted:#6B7280; --line:#E1E5EB; --line-soft:#EEF1F5;
+    --teal:#0E7C66; --teal-soft:#E4F3EF; --red:#C4432B; --red-soft:#FBEAE6; --amber:#8A5A00; --amber-soft:#FBF3DF; --amber-line:#E8CF8F;
+    --accent:#2B4C7E;
+    --mono:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0F1319; --card:#171C24; --ink:#E8ECF2; --muted:#98A2B3; --line:#2A313C; --line-soft:#1F2630;
+      --teal:#3FC3A5; --teal-soft:#10302A; --red:#F08A73; --red-soft:#3A1F19; --amber:#E9C46A; --amber-soft:#2E2610; --amber-line:#5A4A1A;
+      --accent:#8FB1E8;
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:860px; margin:0 auto; padding:28px 16px 80px;}
+  .sitenav{display:flex; gap:6px; margin-bottom:18px; flex-wrap:wrap;}
+  .sitenav a{font-size:12.5px; font-weight:600; text-decoration:none; color:var(--muted); padding:6px 14px; border:1px solid var(--line); border-radius:20px; background:var(--card);}
+  .sitenav a:hover{color:var(--ink);}
+  .sitenav a.active{background:var(--ink); color:var(--bg); border-color:var(--ink);}
+  header{margin-bottom:20px;}
+  .eyebrow{font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); font-weight:600; margin-bottom:6px;}
+  h1{font-size:24px; margin:0 0 6px; letter-spacing:-0.01em;}
+  header p{margin:0; color:var(--muted); font-size:13.5px; max-width:640px; line-height:1.5;}
+
+  .card{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px; margin-bottom:16px;}
+  .card h2{font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:0 0 14px; font-weight:700;}
+
+  .notice{background:var(--amber-soft); border:1px solid var(--amber-line); color:var(--amber); border-radius:12px; padding:16px 18px; margin-bottom:16px;}
+  .notice h2{font-size:13px; margin:0 0 8px; text-transform:uppercase; letter-spacing:.06em; color:var(--amber);}
+  .notice ul{margin:0; padding-left:18px; font-size:13px; line-height:1.55; color:var(--ink);}
+  .notice li + li{margin-top:5px;}
+
+  .controls{display:grid; grid-template-columns:1fr 1fr auto; gap:12px; align-items:end;}
+  @media (max-width:640px){ .controls{grid-template-columns:1fr;} }
+  .field label{display:block; font-size:12.5px; font-weight:600; margin-bottom:5px;}
+  .field select, .field input{width:100%; padding:10px; border:1px solid var(--line); border-radius:8px; font-family:var(--mono); font-size:14px; background:var(--card); color:var(--ink);}
+  .field select{font-family:var(--sans);}
+  .field select:focus, .field input:focus{outline:2px solid var(--accent); outline-offset:1px;}
+  .hint{font-size:11px; color:var(--muted); margin-top:4px; line-height:1.4;}
+  button{font-family:var(--sans); cursor:pointer;}
+  .btn{background:var(--ink); color:var(--bg); border:1px solid var(--ink); font-size:13.5px; font-weight:700; padding:10px 18px; border-radius:8px;}
+  .btn:hover{opacity:.9;}
+  .btn.ghost{background:transparent; color:var(--ink); border-color:var(--line); font-weight:600; padding:8px 14px; font-size:12.5px;}
+  .btn.ghost:hover{background:var(--line-soft);}
+  .btn:focus-visible, .copy:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+
+  .resultbar{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin:18px 0 10px;}
+  .resultbar .count{font-size:12.5px; color:var(--muted);}
+  .actions{display:flex; gap:8px; flex-wrap:wrap;}
+  .list{display:grid; gap:6px; max-height:420px; overflow:auto;}
+  .item{display:flex; align-items:center; justify-content:space-between; gap:10px; background:var(--line-soft); border-radius:8px; padding:9px 12px;}
+  .item.first{background:var(--teal-soft);}
+  .code{font-family:var(--mono); font-size:17px; letter-spacing:.06em; font-weight:600;}
+  .item.first .code{font-size:22px; color:var(--teal);}
+  .copy{background:transparent; border:1px solid var(--line); color:var(--muted); font-size:11.5px; font-weight:600; padding:5px 10px; border-radius:6px;}
+  .copy:hover{color:var(--ink); background:var(--card);}
+  .empty{color:var(--muted); font-size:13px; padding:14px 2px;}
+  .status{font-size:12px; color:var(--teal); min-height:16px; font-weight:600;}
+
+  .vrow{display:grid; grid-template-columns:1fr auto; gap:10px; align-items:end;}
+  @media (max-width:520px){ .vrow{grid-template-columns:1fr;} }
+  .vresult{margin-top:12px; padding:10px 12px; border-radius:8px; font-size:13px; line-height:1.5; display:none;}
+  .vresult.ok{display:block; background:var(--teal-soft); color:var(--teal);}
+  .vresult.bad{display:block; background:var(--red-soft); color:var(--red);}
+  .vresult.info{display:block; background:var(--line-soft); color:var(--ink);}
+  footer{margin-top:22px; font-size:11px; color:var(--muted); line-height:1.6; text-align:center;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="sitenav">
+    <a href="./">Mercado Livre</a>
+    <a href="shopee.html">Shopee</a>
+    <a href="ean.html" class="active">Gerador de EAN</a>
+  </nav>
+
+  <header>
+    <div class="eyebrow">Ferramentas · Marketplaces</div>
+    <h1>Gerador de EAN-13</h1>
+    <p>Gera códigos de barras EAN-13 aleatórios com prefixo brasileiro (789 ou 790) e dígito verificador correto. Gratuito, sem cadastro, sem limite de códigos.</p>
+  </header>
+
+  <section class="notice" aria-label="Avisos importantes">
+    <h2>Leia antes de usar</h2>
+    <ul>
+      <li><b>Estes códigos não são registrados.</b> São números aleatórios com a estrutura correta de um EAN-13, mas não pertencem a nenhuma empresa nem a nenhum produto.</li>
+      <li><b>Use para testes, prototipagem e validação de cadastro</b> (por exemplo, preencher um campo obrigatório ao montar uma planilha ou testar um fluxo de anúncio).</li>
+      <li><b>Para vender oficialmente, compre os códigos na GS1 Brasil.</b> É ela quem administra e registra os prefixos 789 e 790.</li>
+      <li>Um código gerado aqui pode ser <b>recusado pelo marketplace</b> ou, por coincidência, <b>já pertencer ao produto de outra empresa</b>, o que pode vincular seu anúncio ao produto errado. Em caso de dúvida, confirme com o suporte do marketplace.</li>
+    </ul>
+  </section>
+
+  <div class="card">
+    <h2>Gerar códigos</h2>
+    <div class="controls">
+      <div class="field">
+        <label for="prefixo">Prefixo</label>
+        <select id="prefixo">
+          <option value="789" selected>789 (Brasil)</option>
+          <option value="790">790 (Brasil)</option>
+          <option value="mix">Alternar 789 e 790</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="qtd">Quantidade</label>
+        <input id="qtd" type="number" min="1" max="1000" value="1" inputmode="numeric">
+        <div class="hint">De 1 a 1.000 por clique. Clique de novo para gerar mais, sem limite.</div>
+      </div>
+      <button class="btn" id="gerar" type="button">Gerar código EAN-13</button>
+    </div>
+
+    <div class="resultbar">
+      <div class="count" id="contador">Nenhum código gerado ainda.</div>
+      <div class="actions">
+        <button class="btn ghost" id="copiarTodos" type="button">Copiar todos</button>
+        <button class="btn ghost" id="baixar" type="button">Baixar .txt</button>
+        <button class="btn ghost" id="limpar" type="button">Limpar</button>
+      </div>
+    </div>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+    <div class="list" id="lista"><div class="empty">Clique em "Gerar código EAN-13" para começar.</div></div>
+  </div>
+
+  <div class="card">
+    <h2>Conferir um código</h2>
+    <div class="vrow">
+      <div class="field">
+        <label for="vin">Digite um EAN-13 (ou 12 dígitos para descobrir o último)</label>
+        <input id="vin" type="text" inputmode="numeric" maxlength="20" placeholder="Ex.: 7891234567895" autocomplete="off">
+      </div>
+      <button class="btn ghost" id="vbtn" type="button">Conferir</button>
+    </div>
+    <div class="vresult" id="vres" role="status" aria-live="polite"></div>
+    <div class="hint" style="margin-top:10px;">A conferência verifica apenas se o dígito verificador está certo. Ela não diz se o código está registrado ou a quem pertence.</div>
+  </div>
+
+  <footer>
+    O dígito verificador segue o padrão GS1: os 12 primeiros dígitos são somados com peso 1 e 3 alternados, e o último dígito completa a soma até a próxima dezena.<br>
+    Os códigos são gerados no seu navegador e não são enviados nem guardados em nenhum servidor.
+  </footer>
+</div>
+
+<script>
+// ---------- Lógica ----------
+function checkDigit(d12){
+  let s = 0;
+  for(let i = 0; i < 12; i++) s += Number(d12[i]) * (i % 2 === 0 ? 1 : 3);
+  return (10 - (s % 10)) % 10;
+}
+function isValidEAN13(code){
+  return /^\d{13}$/.test(code) && Number(code[12]) === checkDigit(code.slice(0, 12));
+}
+function randomDigits(n){
+  let out = '';
+  const buf = new Uint8Array(32);
+  while(out.length < n){
+    crypto.getRandomValues(buf);
+    for(let i = 0; i < buf.length && out.length < n; i++){
+      if(buf[i] < 250) out += String(buf[i] % 10);   // descarta 250-255 para não enviesar os dígitos
+    }
+  }
+  return out;
+}
+const geradosSessao = new Set();
+function gerarUm(prefixo){
+  for(let t = 0; t < 1000; t++){
+    const base = prefixo + randomDigits(9);
+    const code = base + checkDigit(base);
+    if(!geradosSessao.has(code)){ geradosSessao.add(code); return code; }
+  }
+  return null;
+}
+
+// ---------- Interface ----------
+const $ = id => document.getElementById(id);
+let lista = [];
+
+function aviso(msg){
+  $('status').textContent = msg;
+  clearTimeout(aviso._t);
+  aviso._t = setTimeout(() => { $('status').textContent = ''; }, 2500);
+}
+function copiar(texto, msg){
+  const ok = () => aviso(msg);
+  if(navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(texto).then(ok, () => fallback(texto, ok));
+  } else fallback(texto, ok);
+}
+function fallback(texto, ok){
+  const ta = document.createElement('textarea');
+  ta.value = texto; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); ok(); }catch(e){ aviso('Não consegui copiar. Selecione e copie manualmente.'); }
+  document.body.removeChild(ta);
+}
+function desenhar(){
+  const box = $('lista');
+  box.innerHTML = '';
+  if(!lista.length){
+    box.innerHTML = '<div class="empty">Clique em "Gerar código EAN-13" para começar.</div>';
+    $('contador').textContent = 'Nenhum código gerado ainda.';
+    return;
+  }
+  $('contador').textContent = lista.length === 1 ? '1 código gerado.' : lista.length + ' códigos gerados.';
+  const frag = document.createDocumentFragment();
+  lista.forEach((code, i) => {
+    const row = document.createElement('div'); row.className = 'item' + (i === 0 ? ' first' : '');
+    const span = document.createElement('span'); span.className = 'code'; span.textContent = code;
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'copy'; btn.textContent = 'Copiar';
+    btn.addEventListener('click', () => copiar(code, 'Código ' + code + ' copiado.'));
+    row.appendChild(span); row.appendChild(btn); frag.appendChild(row);
+  });
+  box.appendChild(frag);
+}
+function gerar(){
+  let q = parseInt($('qtd').value, 10);
+  if(isNaN(q) || q < 1) q = 1;
+  if(q > 1000) q = 1000;
+  $('qtd').value = q;
+  const pref = $('prefixo').value;
+  const novos = [];
+  for(let i = 0; i < q; i++){
+    const p = pref === 'mix' ? (i % 2 === 0 ? '789' : '790') : pref;
+    const c = gerarUm(p);
+    if(c) novos.push(c);
+  }
+  lista = novos.concat(lista);      // o mais recente fica em cima
+  desenhar();
+  if(q === 1 && novos.length === 1) copiar(novos[0], 'Código ' + novos[0] + ' gerado e copiado.');
+  else aviso(novos.length + ' códigos gerados.');
+}
+$('gerar').addEventListener('click', gerar);
+$('copiarTodos').addEventListener('click', () => {
+  if(!lista.length) return aviso('Gere ao menos um código primeiro.');
+  copiar(lista.join('\n'), lista.length + ' códigos copiados (um por linha).');
+});
+$('baixar').addEventListener('click', () => {
+  if(!lista.length) return aviso('Gere ao menos um código primeiro.');
+  const blob = new Blob([lista.join('\n') + '\n'], {type:'text/plain;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'codigos-ean13.txt';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+$('limpar').addEventListener('click', () => { lista = []; desenhar(); aviso('Lista limpa.'); });
+
+function conferir(){
+  const raw = $('vin').value.replace(/\D/g, '');
+  const box = $('vres');
+  box.className = 'vresult';
+  if(raw.length === 13){
+    if(isValidEAN13(raw)){
+      const br = /^(789|790)/.test(raw);
+      box.className = 'vresult ok';
+      box.textContent = 'Dígito verificador correto. ' + (br ? 'O prefixo é brasileiro (' + raw.slice(0,3) + '), mas isso não garante que o código esteja registrado.' : 'O prefixo não é brasileiro (789/790).');
+    } else {
+      box.className = 'vresult bad';
+      box.textContent = 'Dígito verificador incorreto. O último dígito deveria ser ' + checkDigit(raw.slice(0,12)) + '.';
+    }
+  } else if(raw.length === 12){
+    box.className = 'vresult info';
+    box.textContent = 'O dígito verificador desses 12 números é ' + checkDigit(raw) + '. EAN-13 completo: ' + raw + checkDigit(raw) + '.';
+  } else {
+    box.className = 'vresult bad';
+    box.textContent = 'Digite 13 dígitos (EAN-13) ou 12 dígitos para calcular o último.';
+  }
+}
+$('vbtn').addEventListener('click', conferir);
+$('vin').addEventListener('keydown', e => { if(e.key === 'Enter') conferir(); });
+</script>
+</body>
+</html>
