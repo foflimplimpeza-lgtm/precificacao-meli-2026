@@ -3,151 +3,296 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Gerador gratuito de códigos EAN-13 com prefixo brasileiro (789 e 790) e dígito verificador correto, para testes e validação de cadastros em marketplaces.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔢</text></svg>">
-<title>Gerador de EAN-13</title>
+<title>Gerador de EAN-13 para Marketplaces</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+  /* ===== CORES DA MARCA: troque só aqui quando for aplicar as cores da agência ===== */
   :root{
-    --bg:#F2F4F7; --card:#FFFFFF; --ink:#14181F; --muted:#6B7280; --line:#E1E5EB; --line-soft:#EEF1F5;
-    --teal:#0E7C66; --teal-soft:#E4F3EF; --red:#C4432B; --red-soft:#FBEAE6; --amber:#8A5A00; --amber-soft:#FBF3DF; --amber-line:#E8CF8F;
-    --accent:#2B4C7E;
-    --mono:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;
-    --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
-  }
-  @media (prefers-color-scheme: dark){
-    :root{
-      --bg:#0F1319; --card:#171C24; --ink:#E8ECF2; --muted:#98A2B3; --line:#2A313C; --line-soft:#1F2630;
-      --teal:#3FC3A5; --teal-soft:#10302A; --red:#F08A73; --red-soft:#3A1F19; --amber:#E9C46A; --amber-soft:#2E2610; --amber-line:#5A4A1A;
-      --accent:#8FB1E8;
-    }
+    --accent-rgb: 45,212,191;          /* cor principal (RGB) */
+    --accent: rgb(var(--accent-rgb));
+    --accent-ink: #04120F;             /* cor do texto sobre o botão principal */
+    --bg: #07090D;
+    --text: #F2F5F9;
+    --muted: #9AA4B2;
+    --surface: rgba(255,255,255,.035);
+    --border: rgba(255,255,255,.10);
+    --warn: #F5C451; --warn-bg: rgba(245,196,81,.07); --warn-border: rgba(245,196,81,.28);
+    --danger: #FF8A75; --danger-bg: rgba(255,138,117,.10);
+    --head: 'Barlow Condensed','Arial Narrow','Helvetica Neue Condensed',Impact,sans-serif;
+    --body: 'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    --mono: 'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;
   }
   *{box-sizing:border-box;}
-  body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); -webkit-font-smoothing:antialiased;}
-  .wrap{max-width:860px; margin:0 auto; padding:28px 16px 80px;}
-  .sitenav{display:flex; gap:6px; margin-bottom:18px; flex-wrap:wrap;}
-  .sitenav a{font-size:12.5px; font-weight:600; text-decoration:none; color:var(--muted); padding:6px 14px; border:1px solid var(--line); border-radius:20px; background:var(--card);}
-  .sitenav a:hover{color:var(--ink);}
-  .sitenav a.active{background:var(--ink); color:var(--bg); border-color:var(--ink);}
-  header{margin-bottom:20px;}
-  .eyebrow{font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); font-weight:600; margin-bottom:6px;}
-  h1{font-size:24px; margin:0 0 6px; letter-spacing:-0.01em;}
-  header p{margin:0; color:var(--muted); font-size:13.5px; max-width:640px; line-height:1.5;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0; color:var(--text); font-family:var(--body); -webkit-font-smoothing:antialiased; line-height:1.55;
+    background:
+      radial-gradient(900px 520px at 50% -8%, rgba(var(--accent-rgb),.20), transparent 70%),
+      radial-gradient(700px 420px at 85% 95%, rgba(var(--accent-rgb),.10), transparent 70%),
+      var(--bg);
+    background-attachment: fixed;
+    min-height:100vh;
+  }
+  a{color:inherit;}
+  .wrap{max-width:1100px; margin:0 auto; padding:18px 20px 0;}
 
-  .card{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px; margin-bottom:16px;}
-  .card h2{font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:0 0 14px; font-weight:700;}
+  /* ----- navegação ----- */
+  .nav{
+    display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+    padding:12px 18px; border:1px solid var(--border); border-radius:16px;
+    background:rgba(255,255,255,.03); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  }
+  .brand{font-family:var(--head); font-weight:800; font-size:22px; letter-spacing:.01em; text-decoration:none;}
+  .brand i{font-style:normal; color:var(--accent);}
+  .links{display:flex; gap:4px; flex-wrap:wrap;}
+  .links a{font-size:14px; font-weight:500; color:var(--muted); text-decoration:none; padding:8px 14px; border-radius:10px; transition:color .15s, background .15s;}
+  .links a:hover{color:var(--text); background:rgba(255,255,255,.05);}
+  .links a[aria-current="page"]{color:var(--text); background:rgba(var(--accent-rgb),.14);}
 
-  .notice{background:var(--amber-soft); border:1px solid var(--amber-line); color:var(--amber); border-radius:12px; padding:16px 18px; margin-bottom:16px;}
-  .notice h2{font-size:13px; margin:0 0 8px; text-transform:uppercase; letter-spacing:.06em; color:var(--amber);}
-  .notice ul{margin:0; padding-left:18px; font-size:13px; line-height:1.55; color:var(--ink);}
-  .notice li + li{margin-top:5px;}
+  /* ----- hero ----- */
+  .hero{text-align:center; padding:64px 0 34px; max-width:760px; margin:0 auto;}
+  .eyebrow{font-size:12px; font-weight:600; letter-spacing:.32em; text-transform:uppercase; color:var(--accent); margin-bottom:18px;}
+  h1{font-family:var(--head); font-weight:800; font-size:clamp(46px,9vw,84px); line-height:.94; letter-spacing:-.005em; margin:0 0 20px;}
+  .lead{font-size:clamp(15px,2.2vw,18px); color:var(--muted); margin:0 auto; max-width:620px;}
 
-  .controls{display:grid; grid-template-columns:1fr 1fr auto; gap:12px; align-items:end;}
-  @media (max-width:640px){ .controls{grid-template-columns:1fr;} }
-  .field label{display:block; font-size:12.5px; font-weight:600; margin-bottom:5px;}
-  .field select, .field input{width:100%; padding:10px; border:1px solid var(--line); border-radius:8px; font-family:var(--mono); font-size:14px; background:var(--card); color:var(--ink);}
-  .field select{font-family:var(--sans);}
-  .field select:focus, .field input:focus{outline:2px solid var(--accent); outline-offset:1px;}
-  .hint{font-size:11px; color:var(--muted); margin-top:4px; line-height:1.4;}
-  button{font-family:var(--sans); cursor:pointer;}
-  .btn{background:var(--ink); color:var(--bg); border:1px solid var(--ink); font-size:13.5px; font-weight:700; padding:10px 18px; border-radius:8px;}
-  .btn:hover{opacity:.9;}
-  .btn.ghost{background:transparent; color:var(--ink); border-color:var(--line); font-weight:600; padding:8px 14px; font-size:12.5px;}
-  .btn.ghost:hover{background:var(--line-soft);}
-  .btn:focus-visible, .copy:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+  /* ----- cartão principal ----- */
+  .main{max-width:640px; margin:0 auto 0;}
+  .card{
+    border:1px solid var(--border); border-radius:22px; background:var(--surface); padding:26px;
+    box-shadow:0 0 90px rgba(var(--accent-rgb),.10), inset 0 1px 0 rgba(255,255,255,.04);
+  }
+  .btn-main{
+    width:100%; height:54px; border:0; border-radius:12px; cursor:pointer;
+    background:var(--accent); color:var(--accent-ink); font:700 15px var(--body);
+    display:flex; align-items:center; justify-content:center; gap:10px;
+    transition:transform .12s, box-shadow .2s, filter .2s;
+    box-shadow:0 8px 30px rgba(var(--accent-rgb),.28);
+  }
+  .btn-main:hover{filter:brightness(1.08); box-shadow:0 10px 38px rgba(var(--accent-rgb),.38);}
+  .btn-main:active{transform:translateY(1px);}
+  .btn-main svg{width:18px; height:18px;}
+  :focus-visible{outline:2px solid var(--accent); outline-offset:3px; border-radius:8px;}
 
-  .resultbar{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin:18px 0 10px;}
-  .resultbar .count{font-size:12.5px; color:var(--muted);}
-  .actions{display:flex; gap:8px; flex-wrap:wrap;}
-  .list{display:grid; gap:6px; max-height:420px; overflow:auto;}
-  .item{display:flex; align-items:center; justify-content:space-between; gap:10px; background:var(--line-soft); border-radius:8px; padding:9px 12px;}
-  .item.first{background:var(--teal-soft);}
-  .code{font-family:var(--mono); font-size:17px; letter-spacing:.06em; font-weight:600;}
-  .item.first .code{font-size:22px; color:var(--teal);}
-  .copy{background:transparent; border:1px solid var(--line); color:var(--muted); font-size:11.5px; font-weight:600; padding:5px 10px; border-radius:6px;}
-  .copy:hover{color:var(--ink); background:var(--card);}
-  .empty{color:var(--muted); font-size:13px; padding:14px 2px;}
-  .status{font-size:12px; color:var(--teal); min-height:16px; font-weight:600;}
+  .output{
+    margin-top:14px; display:flex; align-items:center; justify-content:space-between; gap:14px;
+    background:rgba(0,0,0,.40); border:1px solid rgba(var(--accent-rgb),.28); border-radius:14px; padding:18px 20px; min-height:96px;
+    box-shadow:inset 0 0 40px rgba(var(--accent-rgb),.05);
+  }
+  .out-label{font-size:11px; font-weight:600; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); margin-bottom:6px;}
+  .code-now{font-family:var(--mono); font-size:clamp(22px,6.2vw,38px); font-weight:600; letter-spacing:.1em; word-break:break-all; line-height:1.1;}
+  .code-now.empty{color:rgba(255,255,255,.26); letter-spacing:.18em;}
+  .code-now.pop{animation:pop .35s ease;}
+  @keyframes pop{from{opacity:.2; transform:translateY(4px);} to{opacity:1; transform:none;}}
+  .btn-ghost{
+    display:inline-flex; align-items:center; gap:7px; flex:none; cursor:pointer;
+    background:rgba(255,255,255,.04); border:1px solid var(--border); color:var(--muted);
+    font:600 13px var(--body); padding:9px 14px; border-radius:10px; transition:color .15s, background .15s, border-color .15s;
+  }
+  .btn-ghost:hover:not(:disabled){color:var(--text); background:rgba(255,255,255,.08);}
+  .btn-ghost:disabled{opacity:.4; cursor:not-allowed;}
+  .btn-ghost svg{width:15px; height:15px;}
+  .btn-ghost.done, .rowcopy.done{color:var(--accent); border-color:rgba(var(--accent-rgb),.5);}
+  @media (max-width:520px){
+    .output{flex-direction:column; align-items:stretch; gap:14px; padding:16px;}
+    .output .btn-ghost{width:100%; justify-content:center; padding:11px 14px;}
+    .code-now{font-size:clamp(21px,6.4vw,30px); letter-spacing:.08em; word-break:normal; white-space:nowrap;}
+    .code-now.empty{white-space:normal; letter-spacing:.1em;}
+  }
+  .caption{text-align:center; font-size:12.5px; color:var(--muted); margin:14px 0 0;}
+
+  .options{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:22px; padding-top:20px; border-top:1px solid var(--border);}
+  @media (max-width:520px){ .options{grid-template-columns:1fr;} }
+  .field label{display:block; font-size:12.5px; font-weight:600; margin-bottom:6px; color:var(--text);}
+  .field select,.field input{
+    width:100%; padding:11px 12px; border:1px solid var(--border); border-radius:10px;
+    background:rgba(0,0,0,.35); color:var(--text); font:500 14px var(--body);
+  }
+  .field input{font-family:var(--mono);}
+  .field select option{background:#12161D; color:var(--text);}
+  .field .hint{font-size:11.5px; color:var(--muted); margin-top:5px;}
+
+  /* ----- histórico (códigos anteriores) ----- */
+  .hist{display:none; margin-top:22px; padding-top:18px; border-top:1px solid var(--border);}
+  .hist.show{display:block;}
+  .hist-head{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:6px;}
+  .hist-title{font-size:11.5px; font-weight:600; letter-spacing:.16em; text-transform:uppercase; color:var(--muted);}
+  .hist-title b{font-weight:600; color:var(--text); margin-left:6px; background:rgba(255,255,255,.08); border-radius:20px; padding:1px 8px; letter-spacing:0;}
+  .hist-actions{display:flex; gap:14px;}
+  .linkbtn{background:none; border:0; padding:4px 0; cursor:pointer; font:600 12.5px var(--body); color:var(--muted); transition:color .15s;}
+  .linkbtn:hover:not(:disabled){color:var(--accent);}
+  .linkbtn:disabled{opacity:.4; cursor:not-allowed;}
+  .linkbtn.done{color:var(--accent);}
+  .list{max-height:250px; overflow:auto; scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.18) transparent;}
+  .item{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 4px; border-bottom:1px solid rgba(255,255,255,.06);}
+  .item:last-child{border-bottom:0;}
+  .item .c{font-family:var(--mono); font-size:14.5px; letter-spacing:.07em; color:#AEB7C4;}
+  .rowcopy{background:transparent; border:1px solid transparent; color:var(--muted); font:600 12px var(--body); padding:4px 10px; border-radius:8px; cursor:pointer; transition:color .15s, border-color .15s, background .15s;}
+  .item:hover .rowcopy, .rowcopy:focus-visible{border-color:var(--border); color:var(--text);}
+  .rowcopy:hover{background:rgba(255,255,255,.07);}
+
+  /* ----- aviso ----- */
+  .notice{
+    max-width:640px; margin:22px auto 0; border:1px solid var(--warn-border); background:var(--warn-bg);
+    border-radius:16px; padding:18px 20px;
+  }
+  .notice h2{font-size:12px; letter-spacing:.2em; text-transform:uppercase; color:var(--warn); margin:0 0 10px; font-weight:700;}
+  .notice ul{margin:0; padding-left:18px; font-size:14px; color:#E6E9EE;}
+  .notice li + li{margin-top:7px;}
+  .notice b{color:#fff;}
+
+  /* ----- seções ----- */
+  .section{max-width:640px; margin:70px auto 0;}
+  h2.title{font-family:var(--head); font-weight:800; font-size:clamp(30px,5vw,40px); line-height:1; margin:0 0 16px;}
+  .section p{color:#C8CFD9; font-size:15.5px; margin:0 0 14px;}
+  .section p b{color:#fff;}
+  .steps{display:grid; gap:10px; margin:20px 0 0; padding:0; list-style:none; counter-reset:s;}
+  .steps li{counter-increment:s; display:flex; gap:14px; align-items:flex-start; border:1px solid var(--border); background:var(--surface); border-radius:14px; padding:14px 16px; font-size:14.5px; color:#C8CFD9;}
+  .steps li::before{content:counter(s); flex:none; width:26px; height:26px; border-radius:8px; background:rgba(var(--accent-rgb),.16); color:var(--accent); font-weight:700; font-size:13px; display:grid; place-items:center;}
 
   .vrow{display:grid; grid-template-columns:1fr auto; gap:10px; align-items:end;}
   @media (max-width:520px){ .vrow{grid-template-columns:1fr;} }
-  .vresult{margin-top:12px; padding:10px 12px; border-radius:8px; font-size:13px; line-height:1.5; display:none;}
-  .vresult.ok{display:block; background:var(--teal-soft); color:var(--teal);}
-  .vresult.bad{display:block; background:var(--red-soft); color:var(--red);}
-  .vresult.info{display:block; background:var(--line-soft); color:var(--ink);}
-  footer{margin-top:22px; font-size:11px; color:var(--muted); line-height:1.6; text-align:center;}
+  .vres{display:none; margin-top:12px; padding:11px 14px; border-radius:10px; font-size:14px;}
+  .vres.ok{display:block; background:rgba(var(--accent-rgb),.12); color:var(--accent);}
+  .vres.bad{display:block; background:var(--danger-bg); color:var(--danger);}
+  .vres.info{display:block; background:rgba(255,255,255,.06); color:var(--text);}
+  .small{font-size:12px; color:var(--muted); margin-top:10px;}
+
+  .tools{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:6px;}
+  @media (max-width:560px){ .tools{grid-template-columns:1fr;} }
+  .tool{display:block; text-decoration:none; border:1px solid var(--border); background:var(--surface); border-radius:16px; padding:18px; transition:border-color .15s, transform .15s, background .15s;}
+  .tool:hover{border-color:rgba(var(--accent-rgb),.55); background:rgba(var(--accent-rgb),.06); transform:translateY(-2px);}
+  .tool strong{display:block; font-size:16px; margin-bottom:4px;}
+  .tool span{font-size:13.5px; color:var(--muted);}
+  .tool em{display:block; margin-top:10px; font-style:normal; font-size:13px; font-weight:600; color:var(--accent);}
+
+  footer{margin-top:90px; border-top:1px solid var(--border); padding:30px 0 44px; font-size:12.5px; color:var(--muted);}
+  footer .row{display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap;}
+  @media (prefers-reduced-motion: reduce){ *{animation:none !important; transition:none !important;} html{scroll-behavior:auto;} }
 </style>
 </head>
 <body>
 <div class="wrap">
 
-  <nav class="sitenav">
-    <a href="./">Mercado Livre</a>
-    <a href="shopee.html">Shopee</a>
-    <a href="ean.html" class="active">Gerador de EAN</a>
-  </nav>
-
-  <header>
-    <div class="eyebrow">Ferramentas · Marketplaces</div>
-    <h1>Gerador de EAN-13</h1>
-    <p>Gera códigos de barras EAN-13 aleatórios com prefixo brasileiro (789 ou 790) e dígito verificador correto. Gratuito, sem cadastro, sem limite de códigos.</p>
+  <header class="nav">
+    <a class="brand" href="./">Ferramentas<i>.</i></a>
+    <nav class="links" aria-label="Ferramentas">
+      <a href="./">Mercado Livre</a>
+      <a href="shopee.html">Shopee</a>
+      <a href="ean.html" aria-current="page">Gerador de EAN</a>
+    </nav>
   </header>
 
-  <section class="notice" aria-label="Avisos importantes">
-    <h2>Leia antes de usar</h2>
-    <ul>
-      <li><b>Estes códigos não são registrados.</b> São números aleatórios com a estrutura correta de um EAN-13, mas não pertencem a nenhuma empresa nem a nenhum produto.</li>
-      <li><b>Use para testes, prototipagem e validação de cadastro</b> (por exemplo, preencher um campo obrigatório ao montar uma planilha ou testar um fluxo de anúncio).</li>
-      <li><b>Para vender oficialmente, compre os códigos na GS1 Brasil.</b> É ela quem administra e registra os prefixos 789 e 790.</li>
-      <li>Um código gerado aqui pode ser <b>recusado pelo marketplace</b> ou, por coincidência, <b>já pertencer ao produto de outra empresa</b>, o que pode vincular seu anúncio ao produto errado. Em caso de dúvida, confirme com o suporte do marketplace.</li>
-    </ul>
+  <section class="hero">
+    <div class="eyebrow">Ferramenta gratuita</div>
+    <h1>Gerador de EAN-13 para Marketplaces</h1>
+    <p class="lead">Crie quantos códigos EAN-13 quiser, com prefixo brasileiro (789 ou 790) e dígito verificador correto, para testar cadastros em Mercado Livre, Shopee e outros marketplaces.</p>
   </section>
 
-  <div class="card">
-    <h2>Gerar códigos</h2>
-    <div class="controls">
-      <div class="field">
-        <label for="prefixo">Prefixo</label>
-        <select id="prefixo">
-          <option value="789" selected>789 (Brasil)</option>
-          <option value="790">790 (Brasil)</option>
-          <option value="mix">Alternar 789 e 790</option>
-        </select>
+  <main>
+    <div class="main">
+      <div class="card">
+        <button class="btn-main" id="gerar" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-15.5-6.2L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 15.5 6.2L21 16"/><path d="M16 16h5v5"/></svg>
+          Gerar código EAN-13
+        </button>
+
+        <div class="output">
+          <div>
+            <div class="out-label">Código gerado</div>
+            <div class="code-now empty" id="codigoAtual" aria-live="polite">— — — — — — — — — — — — —</div>
+          </div>
+          <button class="btn-ghost" id="copiarAtual" type="button" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+            <span>Copiar</span>
+          </button>
+        </div>
+        <p class="caption">Prefixo Brasil (789 / 790) · dígito verificador calculado automaticamente</p>
+
+        <div class="options">
+          <div class="field">
+            <label for="prefixo">Prefixo</label>
+            <select id="prefixo">
+              <option value="789" selected>789 (Brasil)</option>
+              <option value="790">790 (Brasil)</option>
+              <option value="mix">Alternar 789 e 790</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="qtd">Quantidade por clique</label>
+            <input id="qtd" type="number" min="1" max="1000" value="1" inputmode="numeric">
+            <div class="hint">De 1 a 1.000. Clique de novo para gerar mais, sem limite.</div>
+          </div>
+        </div>
+
+        <div class="hist" id="painel">
+          <div class="hist-head">
+            <div class="hist-title">Gerados anteriormente<b id="contador">0</b></div>
+            <div class="hist-actions">
+              <button class="linkbtn" id="copiarTodos" type="button">Copiar todos</button>
+              <button class="linkbtn" id="baixar" type="button">Baixar .txt</button>
+              <button class="linkbtn" id="limpar" type="button">Limpar</button>
+            </div>
+          </div>
+          <div class="list" id="lista"></div>
+        </div>
       </div>
-      <div class="field">
-        <label for="qtd">Quantidade</label>
-        <input id="qtd" type="number" min="1" max="1000" value="1" inputmode="numeric">
-        <div class="hint">De 1 a 1.000 por clique. Clique de novo para gerar mais, sem limite.</div>
-      </div>
-      <button class="btn" id="gerar" type="button">Gerar código EAN-13</button>
     </div>
 
-    <div class="resultbar">
-      <div class="count" id="contador">Nenhum código gerado ainda.</div>
-      <div class="actions">
-        <button class="btn ghost" id="copiarTodos" type="button">Copiar todos</button>
-        <button class="btn ghost" id="baixar" type="button">Baixar .txt</button>
-        <button class="btn ghost" id="limpar" type="button">Limpar</button>
-      </div>
-    </div>
-    <div class="status" id="status" role="status" aria-live="polite"></div>
-    <div class="list" id="lista"><div class="empty">Clique em "Gerar código EAN-13" para começar.</div></div>
-  </div>
+    <aside class="notice" aria-label="Avisos importantes">
+      <h2>Antes de usar</h2>
+      <ul>
+        <li><b>Estes códigos não são registrados.</b> São números aleatórios com a estrutura correta de um EAN-13, mas não pertencem a nenhuma empresa nem a nenhum produto.</li>
+        <li><b>Use para testes, prototipagem e validação de cadastro</b>, por exemplo para preencher um campo obrigatório ao montar uma planilha ou testar um fluxo de anúncio.</li>
+        <li><b>Para vender oficialmente, compre os códigos na GS1 Brasil.</b> É ela quem administra e registra os prefixos 789 e 790.</li>
+        <li>Um código gerado aqui pode ser <b>recusado pelo marketplace</b> ou, por coincidência, <b>já pertencer ao produto de outra empresa</b>, o que pode vincular seu anúncio ao produto errado. Na dúvida, confirme com o suporte do marketplace.</li>
+      </ul>
+    </aside>
 
-  <div class="card">
-    <h2>Conferir um código</h2>
-    <div class="vrow">
-      <div class="field">
-        <label for="vin">Digite um EAN-13 (ou 12 dígitos para descobrir o último)</label>
-        <input id="vin" type="text" inputmode="numeric" maxlength="20" placeholder="Ex.: 7891234567895" autocomplete="off">
+    <section class="section" id="sobre">
+      <h2 class="title">Sobre o EAN-13</h2>
+      <p>O EAN-13 é o padrão global de código de barras para produtos no varejo. No Brasil, os códigos oficiais começam com o prefixo <b>789</b> ou <b>790</b>, administrados pela GS1 Brasil.</p>
+      <p>O último dos 13 dígitos é um <b>dígito verificador</b>, calculado a partir dos 12 primeiros. É ele que permite a qualquer sistema perceber um código digitado errado.</p>
+      <ol class="steps">
+        <li>Os 12 primeiros dígitos são multiplicados, alternadamente, por 1 e por 3, e os resultados são somados.</li>
+        <li>O dígito verificador é o número que falta para essa soma chegar à próxima dezena.</li>
+        <li>Se a soma já termina em zero, o dígito verificador é 0.</li>
+      </ol>
+    </section>
+
+    <section class="section" id="conferir">
+      <h2 class="title">Conferir um código</h2>
+      <div class="card">
+        <div class="vrow">
+          <div class="field">
+            <label for="vin">EAN-13 (ou 12 dígitos para descobrir o último)</label>
+            <input id="vin" type="text" inputmode="numeric" maxlength="20" placeholder="Ex.: 7891234567895" autocomplete="off">
+          </div>
+          <button class="btn-ghost" id="vbtn" type="button" style="height:43px;">Conferir</button>
+        </div>
+        <div class="vres" id="vres" role="status" aria-live="polite"></div>
+        <p class="small">A conferência verifica só o dígito verificador. Ela não diz se o código está registrado nem a quem pertence.</p>
       </div>
-      <button class="btn ghost" id="vbtn" type="button">Conferir</button>
-    </div>
-    <div class="vresult" id="vres" role="status" aria-live="polite"></div>
-    <div class="hint" style="margin-top:10px;">A conferência verifica apenas se o dígito verificador está certo. Ela não diz se o código está registrado ou a quem pertence.</div>
-  </div>
+    </section>
+
+    <section class="section" id="outras">
+      <h2 class="title">Outras ferramentas gratuitas</h2>
+      <div class="tools">
+        <a class="tool" href="./"><strong>Calculadora Mercado Livre</strong><span>Preço ideal com frete automático pela tabela oficial, Clássico e Premium.</span><em>Abrir calculadora →</em></a>
+        <a class="tool" href="shopee.html"><strong>Calculadora Shopee</strong><span>Comissão por faixa de preço, para vendedores CNPJ e CPF.</span><em>Abrir calculadora →</em></a>
+      </div>
+    </section>
+  </main>
 
   <footer>
-    O dígito verificador segue o padrão GS1: os 12 primeiros dígitos são somados com peso 1 e 3 alternados, e o último dígito completa a soma até a próxima dezena.<br>
-    Os códigos são gerados no seu navegador e não são enviados nem guardados em nenhum servidor.
+    <div class="row">
+      <span>Os códigos são gerados no seu navegador. Os últimos ficam salvos só neste aparelho e nada é enviado a servidor.</span>
+      <span>Ferramenta para testes. Não substitui o registro na GS1 Brasil.</span>
+    </div>
   </footer>
 </div>
 
@@ -184,44 +329,64 @@ function gerarUm(prefixo){
 
 // ---------- Interface ----------
 const $ = id => document.getElementById(id);
-let lista = [];
+const CHAVE = 'ean13_ultimos_v1', MAX_SALVOS = 30;
+let todos = [];      // todos os códigos (mais recente primeiro)
+let destaque = null; // código mostrado em tamanho grande
 
-function aviso(msg){
-  $('status').textContent = msg;
-  clearTimeout(aviso._t);
-  aviso._t = setTimeout(() => { $('status').textContent = ''; }, 2500);
+function salvar(){
+  try{ localStorage.setItem(CHAVE, JSON.stringify(todos.slice(0, MAX_SALVOS))); }catch(e){}
 }
-function copiar(texto, msg){
-  const ok = () => aviso(msg);
+function carregar(){
+  try{
+    const arr = JSON.parse(localStorage.getItem(CHAVE) || '[]');
+    if(Array.isArray(arr)) arr.filter(isValidEAN13).forEach(c => { todos.push(c); geradosSessao.add(c); });
+  }catch(e){}
+}
+function copiar(texto, btn, rotulo){
+  const ok = () => feedback(btn, rotulo || 'Copiado!');
   if(navigator.clipboard && window.isSecureContext){
-    navigator.clipboard.writeText(texto).then(ok, () => fallback(texto, ok));
-  } else fallback(texto, ok);
+    navigator.clipboard.writeText(texto).then(ok, () => fallback(texto, ok, btn));
+  } else fallback(texto, ok, btn);
 }
-function fallback(texto, ok){
+function fallback(texto, ok, btn){
   const ta = document.createElement('textarea');
   ta.value = texto; ta.style.position = 'fixed'; ta.style.opacity = '0';
   document.body.appendChild(ta); ta.select();
-  try{ document.execCommand('copy'); ok(); }catch(e){ aviso('Não consegui copiar. Selecione e copie manualmente.'); }
+  try{ document.execCommand('copy'); ok(); }catch(e){ feedback(btn, 'Copie manualmente'); }
   document.body.removeChild(ta);
 }
-function desenhar(){
-  const box = $('lista');
-  box.innerHTML = '';
-  if(!lista.length){
-    box.innerHTML = '<div class="empty">Clique em "Gerar código EAN-13" para começar.</div>';
-    $('contador').textContent = 'Nenhum código gerado ainda.';
-    return;
+function feedback(btn, texto){
+  if(!btn) return;
+  const alvo = btn.querySelector('span') || btn;
+  if(btn._orig === undefined) btn._orig = alvo.textContent;
+  alvo.textContent = texto; btn.classList.add('done');
+  clearTimeout(btn._t);
+  btn._t = setTimeout(() => { alvo.textContent = btn._orig; btn.classList.remove('done'); btn._orig = undefined; }, 1400);
+}
+function desenhar(novo){
+  const cur = $('codigoAtual');
+  if(destaque){
+    cur.textContent = destaque; cur.classList.remove('empty');
+    if(novo){ cur.classList.remove('pop'); void cur.offsetWidth; cur.classList.add('pop'); }
+  } else {
+    cur.textContent = '— — — — — — — — — — — — —'; cur.classList.add('empty');
   }
-  $('contador').textContent = lista.length === 1 ? '1 código gerado.' : lista.length + ' códigos gerados.';
+  $('copiarAtual').disabled = !destaque;
+
+  const anteriores = destaque ? todos.filter(c => c !== destaque) : todos;
+  $('painel').classList.toggle('show', todos.length > 0 && anteriores.length > 0);
+  $('contador').textContent = anteriores.length;
+  const box = $('lista'); box.innerHTML = '';
   const frag = document.createDocumentFragment();
-  lista.forEach((code, i) => {
-    const row = document.createElement('div'); row.className = 'item' + (i === 0 ? ' first' : '');
-    const span = document.createElement('span'); span.className = 'code'; span.textContent = code;
-    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'copy'; btn.textContent = 'Copiar';
-    btn.addEventListener('click', () => copiar(code, 'Código ' + code + ' copiado.'));
+  anteriores.forEach(code => {
+    const row = document.createElement('div'); row.className = 'item';
+    const span = document.createElement('span'); span.className = 'c'; span.textContent = code;
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'rowcopy'; btn.textContent = 'Copiar';
+    btn.addEventListener('click', () => copiar(code, btn));
     row.appendChild(span); row.appendChild(btn); frag.appendChild(row);
   });
   box.appendChild(frag);
+  $('copiarTodos').disabled = $('baixar').disabled = $('limpar').disabled = todos.length === 0;
 }
 function gerar(){
   let q = parseInt($('qtd').value, 10);
@@ -235,49 +400,48 @@ function gerar(){
     const c = gerarUm(p);
     if(c) novos.push(c);
   }
-  lista = novos.concat(lista);      // o mais recente fica em cima
-  desenhar();
-  if(q === 1 && novos.length === 1) copiar(novos[0], 'Código ' + novos[0] + ' gerado e copiado.');
-  else aviso(novos.length + ' códigos gerados.');
+  if(!novos.length) return;
+  todos = novos.concat(todos);      // o mais recente fica em cima
+  destaque = novos[0];
+  salvar(); desenhar(true);
 }
 $('gerar').addEventListener('click', gerar);
-$('copiarTodos').addEventListener('click', () => {
-  if(!lista.length) return aviso('Gere ao menos um código primeiro.');
-  copiar(lista.join('\n'), lista.length + ' códigos copiados (um por linha).');
-});
+$('copiarAtual').addEventListener('click', e => { if(destaque) copiar(destaque, e.currentTarget); });
+$('copiarTodos').addEventListener('click', e => { if(todos.length) copiar(todos.join('\n'), e.currentTarget, 'Copiados!'); });
 $('baixar').addEventListener('click', () => {
-  if(!lista.length) return aviso('Gere ao menos um código primeiro.');
-  const blob = new Blob([lista.join('\n') + '\n'], {type:'text/plain;charset=utf-8'});
+  if(!todos.length) return;
+  const blob = new Blob([todos.join('\n') + '\n'], {type:'text/plain;charset=utf-8'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = 'codigos-ean13.txt';
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 });
-$('limpar').addEventListener('click', () => { lista = []; desenhar(); aviso('Lista limpa.'); });
+$('limpar').addEventListener('click', () => { todos = []; destaque = null; geradosSessao.clear(); salvar(); desenhar(false); });
 
 function conferir(){
   const raw = $('vin').value.replace(/\D/g, '');
   const box = $('vres');
-  box.className = 'vresult';
+  box.className = 'vres';
   if(raw.length === 13){
     if(isValidEAN13(raw)){
       const br = /^(789|790)/.test(raw);
-      box.className = 'vresult ok';
+      box.className = 'vres ok';
       box.textContent = 'Dígito verificador correto. ' + (br ? 'O prefixo é brasileiro (' + raw.slice(0,3) + '), mas isso não garante que o código esteja registrado.' : 'O prefixo não é brasileiro (789/790).');
     } else {
-      box.className = 'vresult bad';
+      box.className = 'vres bad';
       box.textContent = 'Dígito verificador incorreto. O último dígito deveria ser ' + checkDigit(raw.slice(0,12)) + '.';
     }
   } else if(raw.length === 12){
-    box.className = 'vresult info';
+    box.className = 'vres info';
     box.textContent = 'O dígito verificador desses 12 números é ' + checkDigit(raw) + '. EAN-13 completo: ' + raw + checkDigit(raw) + '.';
   } else {
-    box.className = 'vresult bad';
+    box.className = 'vres bad';
     box.textContent = 'Digite 13 dígitos (EAN-13) ou 12 dígitos para calcular o último.';
   }
 }
 $('vbtn').addEventListener('click', conferir);
 $('vin').addEventListener('keydown', e => { if(e.key === 'Enter') conferir(); });
+carregar(); desenhar(false);
 </script>
 </body>
 </html>
